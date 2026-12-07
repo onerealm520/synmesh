@@ -1,36 +1,45 @@
 # SynMesh
 
 <p align="center">
-  <img src="assets/hero.svg" alt="SynMesh — AI-Agent-Native Pure-Rust Headless 3D Engine" width="100%" />
+  <a href="https://onerealm520.github.io/synmesh/">
+    <img src="assets/demo.gif" alt="SynMesh — Pure-Rust WASM Parametric CAD Playground" width="100%" />
+  </a>
 </p>
 
-**AI-Agent-Native Headless 3D Engine in 100% Pure Rust (`Apache-2.0`, zero C++, native + zero-import browser WASM).**
+<p align="center">
+  <a href="https://onerealm520.github.io/synmesh/"><img src="https://img.shields.io/badge/Live_Playground-WASM_666KB-0ea5e9?style=flat-square" alt="Live Browser Playground" /></a>
+  <a href="https://www.npmjs.com/package/synmesh"><img src="https://img.shields.io/npm/v/synmesh?style=flat-square&color=cb3837" alt="npm" /></a>
+  <a href="https://crates.io/crates/synmesh"><img src="https://img.shields.io/crates/v/synmesh?style=flat-square&color=dea584" alt="crates.io" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-22c55e?style=flat-square" alt="Apache-2.0" /></a>
+</p>
 
-🚀 **[Try the Live Browser WASM Playground (Zero Backend) →](https://onerealm520.github.io/synmesh/)**
+**Parametric CAD kernel, pipe DSL, and `<400`-token MCP server in 100% Pure Rust (`Apache-2.0`, zero C++, native + 666 KB browser WASM).**
 
-> Ultra-compact pipe DSL (`def` macros + `[for i in range(n)]`) + guaranteed-manifold CSG (`manifold-rust`) + indexed PBR/Glass/LED/Texture `.glb` + multi-color Bambu `.3mf` + `.obj` + `.stl` + silhouette-complete `.svg` + zero-GPU 4-view studio `.png` & 360° turntable renderer + **`~391`-token** 1-turn fused MCP server & contact-graph linter — all in a **`2.7 MB`** native binary or **`660 KB`** gzipped browser WASM module.
+**[Try the Live Browser Playground (Zero Install) →](https://onerealm520.github.io/synmesh/)**
+
+SynMesh pairs a compact declarative DSL (`def` macros, list comprehensions, JSON Schema `param`s) with a guaranteed-manifold CSG kernel (`manifold-rust`) and multi-format exporters (`.glb`, `.3mf`, `.stl`, `.obj`, silhouette-complete `.svg`, zero-GPU 4-view `.png`). Ships as a **`2.7 MB`** native binary or a **`666 KB`** gzipped WASM module.
 
 ---
 
 ## Why SynMesh?
 
-AI coding agents (Claude Code, Codex, Antigravity, Cursor) are already generating 3D models, game props, product videos, and 3D-printable parts — but existing tools hit fatal walls:
-- **Blender + MCP**: ~1 GB install, GPU/GUI heavy, ~15,000–20,000 tokens of MCP schema overhead, slow cold starts.
-- **Copyleft / custom-CSG DSL engines** (e.g. GPL-3.0 tools): GPL contagion blocks commercial SaaS & client-side WASM configurators; fragile epsilon-snapping CSG fails on coplanar boxes (`64/800` failures), takes `3–11s` on 400-hole plates, lacks JSON `param` schemas, lacks glTF PBR glass/LED materials, and omits curved silhouettes in SVG drawings.
+Building 3D-printable parts, browser configurators, or LLM/agent CAD loops usually forces painful trade-offs:
+- **GUI-heavy pipelines (e.g. Blender + MCP)**: ~1 GB install, GPU/GUI dependencies, slow cold starts, and large MCP tool schemas.
+- **Copyleft or slow CSG engines**: GPL licensing blocks embedding in commercial web apps and SaaS; iterative boolean kernels stall on high-hole-count plates or produce non-manifold edges on coplanar faces.
 
-**SynMesh** preserves the viral AI-agent ergonomics of a declarative pipe DSL while solving every commercial, geometric, and game/video blocker in 100% clean-room **Apache-2.0** Rust.
+**SynMesh** keeps the ergonomics of a concise pipe DSL while delivering watertight manifold CSG, instant browser WASM execution, DFM contact-graph linting, and permissive **Apache-2.0** licensing.
 
-### Verified Live Benchmarks (`cargo build --release`, Apple Silicon)
+### Verified Benchmarks (`cargo build --release`, Apple Silicon)
 
-| Benchmark / Metric | SynMesh `0.1.0` (Measured) | Why It Matters |
+| Benchmark / Metric | SynMesh `0.1.0` (Measured) | Notes |
 |---|---|---|
-| **License & Dependency Tree** | **`Apache-2.0`** (`34/34` permissive deps, `0` GPL) | Safe for commercial SaaS, games, & client-side WASM |
-| **Footprint (Native / WASM)** | **`2.7 MB`** native · **`2.0 MB`** (`660 KB` gzip) WASM | Instant cold start in CI, edge, & browsers |
-| **800-Box Coplanar CSG Fuzz** | **`800/800` passed** (`0` non-manifold, `0` drift, max rel err `9.13e-16`, **`82.8 ms`**) | Zero coplanar CSG breakage on aligned assemblies |
-| **400-Hole Perforated Plate** | **`107.9 ms`** (`WT=true`, exact `genus=400`, `27,212` tris) | 27×–100× faster than iterative boolean kernels |
+| **License & Dependency Tree** | **`Apache-2.0`** (`34/34` permissive deps, `0` GPL) | Safe for commercial SaaS, games, & browser WASM |
+| **Footprint (Native / WASM)** | **`2.7 MB`** native · **`666 KB`** gzipped WASM (`2.1 MB` raw) | Instant cold start in CI, edge, & browsers |
+| **800-Box Coplanar CSG Fuzz** | **`800/800` passed** (`0` non-manifold, `0` drift, max rel err `9.13e-16`, **`82.8 ms`**) | Exact watertight booleans on aligned assemblies |
+| **400-Hole Perforated Plate** | **`107.9 ms`** (`WT=true`, exact `genus=400`, `27,212` tris) | Single-threaded native (`~240 ms` in browser WASM) |
 | **Indexed GLB Compression** | **`1.2 MB`** (down from `2.5 MB` flat, **-52%**) | Crease-angle (35°) smooth/hard normals + index sharing |
-| **MCP Server Schema Overhead** | **`~391 tokens`** (`4` tools, `1,562` bytes JSON, 1-turn `eval(out=[])`) | 2.3× leaner than `forma`'s 900-token MCP |
-| **Zero-GPU 360° Turntable** | **`108.0 ms`** for 12 frames (`320×320`) | Headless CI / agent product & game prop video generation |
+| **MCP Server Schema Overhead** | **`~391 tokens`** (`4` tools, `1,562` bytes JSON, 1-turn `eval`) | Minimal context footprint for LLM CAD loops |
+| **Zero-GPU 360° Turntable** | **`108.0 ms`** for 12 frames (`320×320`) | Headless CI / agent visual inspection |
 | **Quality Gates** | **`18/18` unit tests PASS · `0` clippy warnings (`-D warnings`)** | CI-verified across all 5 crates |
 
 Reproduce these exact numbers on your machine anytime:
