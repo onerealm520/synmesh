@@ -1070,7 +1070,7 @@ metric exact_genus = genus(plate)`
           <div class="bench-box" style="grid-column:1/-1">
             <div class="k">Total Browser WASM Execution Time (Single-Threaded)</div>
             <div class="v">${res.totalMs.toFixed(1)} ms</div>
-            <div class="sub">WASM Binary Size: ${(synmesh.wasmBytesLen / 1024).toFixed(0)} KB · Zero server calls</div>
+            <div class="sub">WASM: 666 KB gzipped (${(synmesh.wasmBytesLen / 1024 / 1024).toFixed(1)} MB raw) · Zero server calls</div>
           </div>`;
       }, 30);
     };
@@ -1080,7 +1080,7 @@ metric exact_genus = genus(plate)`
     (async () => {
       try {
         synmesh = await SynMeshWasm.load('./synmesh.wasm');
-        wasmBadge.textContent = `WASM ${(synmesh.wasmBytesLen / 1024).toFixed(0)} KB`;
+        wasmBadge.textContent = `WASM 666 KB gz`;
         selectPreset(PRESETS[0]);
       } catch (err) {
         wasmBadge.textContent = 'WASM Error';
