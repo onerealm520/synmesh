@@ -414,63 +414,84 @@
 
     const PRESETS = [
       {
-        id: 'acrylic_case',
-        name: 'Acrylic Glass + LED Case',
-        code: `# Custom Acrylic Display Case with LED Strip & Live Pricing
-param width = 220 [100..400 step 10] "Case Width" "mm"
-param depth = 160 [80..320 step 10] "Case Depth" "mm"
-param height = 180 [80..360 step 10] "Case Height" "mm"
-param wall = 4.0 [3.0..8.0 step 1.0] "Acrylic Thickness" "mm"
-param base_finish = "matte_black" ["matte_black", "oak_wood", "brushed_steel", "matte_white"] "Base Material"
-param led_color = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "LED Accent"
+        id: 'gears',
+        name: 'Meshing Gears',
+        code: `# Meshing Involute Spur Gears (gear + def macro + list comprehension)
+param module = 2.5 [1.5..4.0 step 0.5] "Module" "mm"
+param z1 = 12 [8..20 step 2] "Pinion Teeth"
+param z2 = 24 [16..36 step 2] "Wheel Teeth"
+param thickness = 10 [5..20 step 1] "Width" "mm"
 
-part base = rounded_box(width + 16, depth + 16, 18, r=4, segs=24)
-  | ground() | mat(base_finish)
+let cd = module * (z1 + z2) / 2.0
+def ring(n, r, z=0) = [(r * cos(360.0 * i / n), r * sin(360.0 * i / n), z) for i in range(n)]
 
-let led_outer = rounded_box(width - 2 * wall - 2, depth - 2 * wall - 2, 4, r=3, segs=20)
-let led_inner = rounded_box(width - 2 * wall - 10, depth - 2 * wall - 10, 6, r=2, segs=20)
-part led_strip = led_outer | cut(led_inner) | on(base) | mat(led_color)
+part pinion = gear(z1, module=module, h=thickness, bore=4.0)
+  | ground() | mat("brushed_steel")
 
-part acrylic_hood = box(width, depth, height)
-  | shell(wall, floor=wall)
-  | rotate(180, 0, 0) | on(base)
-  | mat("clear_acrylic", transmission=0.92, ior=1.49)
+let hole = cyl(module * 1.4, thickness + 4.0, segs=22)
+part wheel = gear(z2, module=module, h=thickness, bore=5.0)
+  | cut(hole, at=ring(6, module * z2 * 0.28, 0.0))
+  | rotate(0, 0, 180.0 / z2) | move(cd, 0, 0) | ground() | mat("gold")
 
-part pedestal = cyl(32, 16, segs=36) | on(base) | mat("gold")
-
-metric acrylic_m2 = area(acrylic_hood) / 1000000.0
-metric price_usd = acrylic_m2 * 140.0 + 24.0`
+metric gear_ratio = z2 / z1
+metric center_dist_mm = cd`
       },
       {
-        id: 'neon_sign',
-        name: 'Cyberpunk Neon Sign',
-        code: `# Cyberpunk Neon Sign (Live Text + HDR Emissive Bloom)
-param title = "SYNMESH" "Sign Text"
-param neon = "neon_pink" ["neon_pink", "neon_cyan", "neon_amber"] "Neon Color"
-param accent = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "Frame Accent"
+        id: 'thruster',
+        name: 'Sci-Fi Thruster',
+        code: `# Sci-Fi Ion Thruster Nozzle (Smooth Loft + Contour Shell + 3D Swept Pipes)
+param nozzle_h = 90 [50..140 step 5] "Nozzle Height" "mm"
+param bell_r = 34 [22..48 step 2] "Bell Radius" "mm"
+param glow = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "Plasma Core"
 
-let holes = cyl(2.5, 12, segs=20)
-let corners = [(-78, -28, 0), (78, -28, 0), (-78, 28, 0), (78, 28, 0)]
-part backing = rounded_box(180, 76, 6, r=8, segs=24)
-  | cut(holes, at=corners)
-  | rotate(90, 0, 0) | ground() | mat("frosted_acrylic")
+part bell = loft([
+  (0, bell_r), (nozzle_h * 0.35, bell_r * 0.72),
+  (nozzle_h * 0.68, bell_r * 0.44), (nozzle_h, bell_r * 0.62)
+], segs=40) | shell(3.2, floor=5.0) | ground() | mat("brushed_steel")
 
-part letters = text3d(title, size=24, depth=6)
-  | rotate(90, 0, 0) | move(0, -6.0, 38.0) | mat(neon)
+part plasma_core = sphere(bell_r * 0.34, segs=28)
+  | move(0, 0, nozzle_h * 0.64) | mat(glow)
 
-let frame_outer = rounded_box(164, 60, 5, r=6, segs=24)
-let frame_inner = rounded_box(156, 52, 8, r=4, segs=24)
-part border = frame_outer | cut(frame_inner)
-  | rotate(90, 0, 0) | move(0, -5.5, 38.0) | mat(accent)
+let p = pipe([
+  (bell_r * 0.72, 0, nozzle_h * 0.92), (bell_r * 1.08, 0, nozzle_h * 0.85),
+  (bell_r * 1.12, 0, nozzle_h * 0.38), (bell_r * 0.88, 0, nozzle_h * 0.16)
+], r=3.2, segs=14)
+part coolant_pipes = p | add(p | rotate(0, 0, 120)) | add(p | rotate(0, 0, 240)) | mat("gold")
 
-let standoff = cyl(4.5, 16, segs=20) | rotate(90, 0, 0)
-part standoffs = standoff | move(-78, 5, 10)
-  | add(standoff | move(78, 5, 10))
-  | add(standoff | move(-78, 5, 66))
-  | add(standoff | move(78, 5, 66)) | mat("brushed_steel")
+part flange = cyl(bell_r * 0.78, 6.0, segs=40)
+  | cut(cyl(bell_r * 0.46, 10.0, segs=32))
+  | move(0, 0, nozzle_h + 2.0) | mat("matte_black")`
+      },
+      {
+        id: 'bolt',
+        name: 'Helical Bolt',
+        code: `# Titanium Helical Hex Bolt (Watertight thread + Hex Head)
+param r_minor = 8.0 [4.0..14.0 step 1.0] "Minor Radius" "mm"
+param pitch = 3.2 [1.5..5.0 step 0.5] "Pitch" "mm"
+param turns = 8 [4..14 step 1] "Turns"
+param finish = "brushed_steel" ["brushed_steel", "gold", "matte_black"] "Alloy"
 
-let foot = rounded_box(18, 44, 8, r=3, segs=16) | ground()
-part feet = foot | move(-58, 0, 0) | add(foot | move(58, 0, 0)) | mat("matte_black")`
+let r_major = r_minor + pitch * 0.55
+let head_h = r_minor * 1.25
+let head = cyl(r_minor * 2.15, head_h, segs=6) | ground()
+let shank = thread(r_minor, r_major, pitch, turns, segs=32) | move(0, 0, head_h - 0.5)
+
+part bolt = head | add(shank) | mat(finish)`
+      },
+      {
+        id: 'plate_400',
+        name: '400-Hole Plate',
+        code: `# 400-Hole Perforated Plate (Guaranteed Genus = 400 in Browser WASM!)
+param cols = 20 [4..22 step 2] "Columns"
+param rows = 20 [4..22 step 2] "Rows"
+param pitch = 5.0 [3.5..8.0 step 0.5] "Pitch" "mm"
+param hole_r = 1.6 [0.8..2.4 step 0.2] "Hole Radius" "mm"
+
+let holes = cyl(hole_r, 12.0, segs=14) | pattern_grid(cols, rows, pitch, pitch)
+part plate = box(cols * pitch + 10, rows * pitch + 10, 4.0)
+  | cut(holes) | ground() | mat("brushed_steel")
+
+metric exact_genus = genus(plate)`
       },
       {
         id: 'gridfinity',
@@ -550,71 +571,6 @@ part lid = rounded_box(ow, od, 3.2, r=5.0, segs=24) | on(body) | mat(lid_mat)
 clearance(led, lid)`
       },
       {
-        id: 'thruster',
-        name: 'Sci-Fi Thruster (Loft+Pipe)',
-        code: `# Sci-Fi Ion Thruster Nozzle (Smooth Loft + Contour Shell + 3D Swept Pipes)
-param nozzle_h = 90 [50..140 step 5] "Nozzle Height" "mm"
-param bell_r = 34 [22..48 step 2] "Bell Radius" "mm"
-param glow = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "Plasma Core"
-
-part bell = loft([
-  (0, bell_r), (nozzle_h * 0.35, bell_r * 0.72),
-  (nozzle_h * 0.68, bell_r * 0.44), (nozzle_h, bell_r * 0.62)
-], segs=40) | shell(3.2, floor=5.0) | ground() | mat("brushed_steel")
-
-part plasma_core = sphere(bell_r * 0.34, segs=28)
-  | move(0, 0, nozzle_h * 0.64) | mat(glow)
-
-let p = pipe([
-  (bell_r * 0.72, 0, nozzle_h * 0.92), (bell_r * 1.08, 0, nozzle_h * 0.85),
-  (bell_r * 1.12, 0, nozzle_h * 0.38), (bell_r * 0.88, 0, nozzle_h * 0.16)
-], r=3.2, segs=14)
-part coolant_pipes = p | add(p | rotate(0, 0, 120)) | add(p | rotate(0, 0, 240)) | mat("gold")
-
-part flange = cyl(bell_r * 0.78, 6.0, segs=40)
-  | cut(cyl(bell_r * 0.46, 10.0, segs=32))
-  | move(0, 0, nozzle_h + 2.0) | mat("matte_black")`
-      },
-      {
-        id: 'gears',
-        name: 'Meshing Gears',
-        code: `# Meshing Involute Spur Gears (gear + def macro + list comprehension)
-param module = 2.5 [1.5..4.0 step 0.5] "Module" "mm"
-param z1 = 12 [8..20 step 2] "Pinion Teeth"
-param z2 = 24 [16..36 step 2] "Wheel Teeth"
-param thickness = 10 [5..20 step 1] "Width" "mm"
-
-let cd = module * (z1 + z2) / 2.0
-def ring(n, r, z=0) = [(r * cos(360.0 * i / n), r * sin(360.0 * i / n), z) for i in range(n)]
-
-part pinion = gear(z1, module=module, h=thickness, bore=4.0)
-  | ground() | mat("brushed_steel")
-
-let hole = cyl(module * 1.4, thickness + 4.0, segs=22)
-part wheel = gear(z2, module=module, h=thickness, bore=5.0)
-  | cut(hole, at=ring(6, module * z2 * 0.28, 0.0))
-  | rotate(0, 0, 180.0 / z2) | move(cd, 0, 0) | ground() | mat("gold")
-
-metric gear_ratio = z2 / z1
-metric center_dist_mm = cd`
-      },
-      {
-        id: 'bolt',
-        name: 'Helical Bolt',
-        code: `# Titanium Helical Hex Bolt (Watertight thread + Hex Head)
-param r_minor = 8.0 [4.0..14.0 step 1.0] "Minor Radius" "mm"
-param pitch = 3.2 [1.5..5.0 step 0.5] "Pitch" "mm"
-param turns = 8 [4..14 step 1] "Turns"
-param finish = "brushed_steel" ["brushed_steel", "gold", "matte_black"] "Alloy"
-
-let r_major = r_minor + pitch * 0.55
-let head_h = r_minor * 1.25
-let head = cyl(r_minor * 2.15, head_h, segs=6) | ground()
-let shank = thread(r_minor, r_major, pitch, turns, segs=32) | move(0, 0, head_h - 0.5)
-
-part bolt = head | add(shank) | mat(finish)`
-      },
-      {
         id: 'mug',
         name: 'Ceramic Mug',
         code: `# Ceramic Coffee Mug (Contour shell + arc_tube handle)
@@ -630,19 +586,63 @@ part mug = cup | add(handle) | mat(glaze)
 metric capacity_ml = (PI * (radius - wall) * (radius - wall) * (height - 6.0)) / 1000.0`
       },
       {
-        id: 'plate_400',
-        name: '400-Hole Plate (Stress)',
-        code: `# 400-Hole Perforated Plate (Guaranteed Genus = 400 in Browser WASM!)
-param cols = 20 [4..22 step 2] "Columns"
-param rows = 20 [4..22 step 2] "Rows"
-param pitch = 5.0 [3.5..8.0 step 0.5] "Pitch" "mm"
-param hole_r = 1.6 [0.8..2.4 step 0.2] "Hole Radius" "mm"
+        id: 'acrylic_case',
+        name: 'Acrylic Display Case',
+        code: `# Custom Acrylic Display Case with LED Strip & Live Pricing
+param width = 220 [100..400 step 10] "Case Width" "mm"
+param depth = 160 [80..320 step 10] "Case Depth" "mm"
+param height = 180 [80..360 step 10] "Case Height" "mm"
+param wall = 4.0 [3.0..8.0 step 1.0] "Acrylic Thickness" "mm"
+param base_finish = "matte_black" ["matte_black", "oak_wood", "brushed_steel", "matte_white"] "Base Material"
+param led_color = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "LED Accent"
 
-let holes = cyl(hole_r, 12.0, segs=14) | pattern_grid(cols, rows, pitch, pitch)
-part plate = box(cols * pitch + 10, rows * pitch + 10, 4.0)
-  | cut(holes) | ground() | mat("brushed_steel")
+part base = rounded_box(width + 16, depth + 16, 18, r=4, segs=24)
+  | ground() | mat(base_finish)
 
-metric exact_genus = genus(plate)`
+let led_outer = rounded_box(width - 2 * wall - 2, depth - 2 * wall - 2, 4, r=3, segs=20)
+let led_inner = rounded_box(width - 2 * wall - 10, depth - 2 * wall - 10, 6, r=2, segs=20)
+part led_strip = led_outer | cut(led_inner) | on(base) | mat(led_color)
+
+part acrylic_hood = box(width, depth, height)
+  | shell(wall, floor=wall)
+  | rotate(180, 0, 0) | on(base)
+  | mat("clear_acrylic", transmission=0.92, ior=1.49)
+
+part pedestal = cyl(32, 16, segs=36) | on(base) | mat("gold")
+
+metric acrylic_m2 = area(acrylic_hood) / 1000000.0
+metric price_usd = acrylic_m2 * 140.0 + 24.0`
+      },
+      {
+        id: 'neon_sign',
+        name: 'Cyberpunk Neon Sign',
+        code: `# Cyberpunk Neon Sign (Live Text + HDR Emissive Bloom)
+param title = "SYNMESH" "Sign Text"
+param neon = "neon_pink" ["neon_pink", "neon_cyan", "neon_amber"] "Neon Color"
+param accent = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "Frame Accent"
+
+let holes = cyl(2.5, 12, segs=20)
+let corners = [(-78, -28, 0), (78, -28, 0), (-78, 28, 0), (78, 28, 0)]
+part backing = rounded_box(180, 76, 6, r=8, segs=24)
+  | cut(holes, at=corners)
+  | rotate(90, 0, 0) | ground() | mat("frosted_acrylic")
+
+part letters = text3d(title, size=24, depth=6)
+  | rotate(90, 0, 0) | move(0, -6.0, 38.0) | mat(neon)
+
+let frame_outer = rounded_box(164, 60, 5, r=6, segs=24)
+let frame_inner = rounded_box(156, 52, 8, r=4, segs=24)
+part border = frame_outer | cut(frame_inner)
+  | rotate(90, 0, 0) | move(0, -5.5, 38.0) | mat(accent)
+
+let standoff = cyl(4.5, 16, segs=20) | rotate(90, 0, 0)
+part standoffs = standoff | move(-78, 5, 10)
+  | add(standoff | move(78, 5, 10))
+  | add(standoff | move(-78, 5, 66))
+  | add(standoff | move(78, 5, 66)) | mat("brushed_steel")
+
+let foot = rounded_box(18, 44, 8, r=3, segs=16) | ground()
+part feet = foot | move(-58, 0, 0) | add(foot | move(58, 0, 0)) | mat("matte_black")`
       }
     ];
 
