@@ -2,23 +2,64 @@
 
 SynMesh is built on a clear philosophy: **100% Apache-2.0 clean-room pure Rust, mathematically exact manifold CSG (`manifold-rust`), zero C++ bloat, and native + browser WASM parity.**
 
+## Core Engineering Guardrails (Zero-Bloat Budgets)
+
+| Constraint | Hard Budget | Why |
+|---|---|---|
+| **License & Supply Chain** | `100% Apache-2.0` (`0` GPL deps) | Commercial SaaS, web configurators, games, & closed clients |
+| **Native CLI + MCP Binary** | `< 3.0 MB` release binary | Instant cold start in CI, containers, & local agent loops |
+| **Browser / Edge WASM** | `< 1.0 MB` gzipped (zero imports) | Sub-second browser & Cloudflare Workers startup |
+| **Core MCP Schema Tax** | `< 750 tokens` (4 tools, CI-verified) | Minimal context overhead across all LLM labs |
+| **Vertical Addons** | Opt-in workspace crates (`0 bytes` core impact) | Keep the modeling kernel fast, tiny, and composable |
+
+---
+
 ## Shipped (`v0.1.0`)
 - [x] **Guaranteed-Manifold CSG Kernel** (`manifold-rust` + `clipper2-rust`): `800/800` coplanar box fuzz pass (`0` drift, max rel err `9.13e-16`), `400`-hole perforated plate in `~108 ms` (`genus=400`)
-- [x] **Compact `SynMesh-Pipe` DSL + GBNF Grammar**: first-class `param` JSON Schema, `def` macros, `[expr for i in range(n)]` list comprehensions, `and/or/not`, `metric`, `section`, `clearance`
+- [x] **Compact `SynMesh-Pipe` DSL + GBNF Grammar**: first-class `param` JSON Schema, `def` macros, `[expr for i in range(n)]` list comprehensions, `if/then/else`, `and/or/not`, `metric`, `section`, `clearance`
 - [x] **Modeling Primitives & Deformations**: `box`, `rounded_box`, `cyl`, `cone`, `sphere`, `torus`, `gear`, `thread`, `arc_tube`, `pipe`, `loft`, `extrude2d(holes=)`, `revolve`, `hull`, `text3d`, contour `shell`, `deform("bend"|"twist"|"taper")`, `bisect`, `bezier`
 - [x] **Universal Import & Export**: Import `.stl / .obj / .glb`; Export indexed smooth/hard `.glb` (PBR + `KHR_materials_transmission` + `KHR_materials_ior` + `KHR_materials_emissive_strength` + `baseColorTexture`), multi-color Bambu `.3mf`, `.stl`, `.obj`, silhouette-complete `.svg`
-- [x] **Zero-GPU Pure-Rust Renderer**: SSAO-lite 4-view (`quad`) & single-view (`front|back|right|left|top|iso`) studio `.png` + 360° turntable video sequences (`synmesh turntable`)
-- [x] **AI Agent Native**: `<400`-token 4-tool MCP server (`npx -y synmesh mcp`) with 1-turn fused `eval(out=[])`, inline preview PNG, transactional rollback + `undo` stack, pairwise contact-graph `lint`, `SKILL.md`, `llms.txt`, `AGENTS.md`
+- [x] **Zero-GPU Pure-Rust Renderer**: PBR highlights, glass Fresnel, HDR bloom, 4-view (`quad`) & single-view studio `.png`, plus 360° turntable sequences (`synmesh turntable`)
+- [x] **AI Agent Native**: `<400`-token 4-tool MCP server (`npx -y synmesh mcp`) with 1-turn fused `eval(out=[])`, inline preview PNG, rollback + `undo`, contact-graph `lint`, `SKILL.md`, `llms.txt`, `AGENTS.md`
 - [x] **Zero-Install Distribution**: `2.7 MB` native binary + `666 KB` gzipped zero-import WASM (`packages/synmesh` npm CLI/MCP/ESM + live GitHub Pages browser playground)
 
-## Next Up (`v0.2.0`) — Contributions Welcome!
-- [ ] **Analytic B-Rep STEP Export (ISO 10303-21 AP214)**: pure-Rust zero-C++ analytic surface tracking (`Plane`, `Cylinder`, `Cone`, `Sphere`, `Torus`) propagated through `manifold-rust` face IDs and lifted into watertight `MANIFOLD_SOLID_BREP` solids in both native CLI and browser WASM
-- [ ] **3D Semantic Edge Bevel / Chamfer & 2D Sketch Booleans**: semantic edge selectors (`vertical`, `top_rim`, `bottom_rim`, `sharp`) with self-intersection-safe multi-segment fillets, plus full 2D sketch `offset / fillet2d / chamfer2d` via `clipper2-rust`
-- [ ] **Miter-Compensated `sweep(profile2d, path3d)` & Crease-Aware `subsurf`**: arbitrary 2D profile sweeping without corner shrinkage + Catmull-Clark subdivision surfaces
-- [ ] **Opt-In 3D Printing Addon (`synmesh-print`, 0 bytes core impact)**: pure-Rust BVH overhang/thin-wall/bridging DFM audit, 4-view diagnostic heatmap PNGs, automatic print-bed orientation, and standard printer/heat-set insert profiles
-- [ ] **Playground & Agent Ergonomics**: zero-backend `#code=` shareable Playground URLs, `docs/agent-setup.md` one-prompt agent onboarding, delta-first MCP scene diffs for 20+ part assemblies, and LSCM UV unwrapping (`unwrap()`)
+---
 
-## Future (`v0.3.0+`)
-- [ ] **Opt-In Mechanical CAD Addon (`synmesh-cad`)**: pure-Rust STEP import, CNC machinability DFM, ISO 286 hole/shaft fit tolerances (`H7/g6`), and standard metric fastener library
-- [ ] **Web Configurator SDK (`@synmesh/react` / `<synmesh-viewer>`)**: drop-in parametric 3D configurator with live volume/area pricing & instant client-side `.3mf` / `.glb` / `.step` export
+## Next Up (`v0.1.5`) — Agent Ergonomics, Spatial Contracts & Edge WASM
+- [ ] **Spatial Engineering Contracts (`assert`)**: declarative `assert clearance(a, b) >= 0.3` and `assert grounded(base)` with automatic rollback & exact delta diagnostics on violation
+- [ ] **MCP Token & Loop Optimization** (locked `< 750` tokens in CI): compact DSL cheat-sheet embedded in `eval`, zero-token-when-clean auto-lint, delta-first `observe()` folding for multi-part assemblies, `sync:` staleness tracking, O(1) `Arc` CoW `tx` (`checkpoint`/`rollback`), `catch_unwind` isolation, and `--log` JSONL session tracing
+- [ ] **Multi-Session WASM & Edge Parity**: concurrent `session_id` management with trap self-recovery, plus `workerd` / `edge-light` / `browser` / `node` conditional exports in `packages/synmesh`
+- [ ] **Zero-Friction Sharing & Onboarding**: zero-backend `#code=` shareable Playground URLs + `docs/agent-setup.md` one-prompt onboarding runbook for Claude Code, Cursor, Codex, and Antigravity
+
+---
+
+## Core Geometry & Analytic STEP (`v0.2.0`) — Contributions Welcome!
+- [ ] **Pure-Rust Analytic B-Rep STEP Export (ISO 10303-21 AP214)**: zero-C++ `AnalyticRegistry` sidecar leveraging `manifold-rust` native `MeshGL64` provenance (`original_id`, exact 3×4 `run_transform`, `face_id`) to lift `Plane`, `Cylinder`, `Cone`, `Sphere`, and `Torus` into watertight `MANIFOLD_SOLID_BREP` & `BREP_WITH_VOIDS` solids (parametric-domain outer/inner loop classification, exact `LINE`/`CIRCLE`/`ELLIPSE` + damped Gauss-Newton `B_SPLINE_CURVE`, pure-Rust `BRepCheck` suite) — identical across native CLI and browser WASM
+- [ ] **Next-Gen Semantic Selectors & Per-Face Materials**: scale-adaptive tolerances, signed dihedral predicates (`convex`, `concave`), 2D signed-area loop separation (`outer_rim`, `hole_rim`), G1 tangent edge chains (`chain`), and `face_id`-backed multi-material solids
+- [ ] **High-Precision Modeling Ops**:
+  - `clipper2`-backed outer + hole-rim multi-segment `bevel` / `chamfer` & locally-clamped 3D `bevel`
+  - Holonomy-compensated, arc-length parameterized `sweep(profile2d, path3d, miter="sharp"|"bevel"|"round")`
+  - Continuous semi-sharp crease OpenSubdiv `subsurf` & helical-shear `thread` (unlimited turns, ISO `6g`/`6H`)
+  - Crease-preserving QEM `decimate` & direct half-space `bisect`
+- [ ] **Renderer, Blueprint & GLB Turbo**:
+  - `< 3 ms` Pineda incremental rasterizer + thread-local buffer pooling + smooth normal shading + streaming L1 PNG (preserving full PBR/Glass/Bloom fidelity)
+  - Hybrid SVG blueprints combining `Manifold::project()` exact silhouettes with Z-buffered Hidden-Line Removal (HLR) internal feature lines & ISO view
+  - `u16` adaptive index compression, sRGB→Linear compliance, material/mesh deduplication, & `EXT_mesh_gpu_instancing` in `.glb`, plus Simplicial-LDLT LSCM/ARAP `unwrap()`
+
+---
+
+## WASM-First 3D Printing Addon (`v0.2.5`) — Opt-In (`0 bytes` core impact)
+- [ ] **`synmesh-print` (Native CLI/MCP + Browser WASM)**:
+  - Shared `TriBvh` spatial accelerator powering 9 pure-Rust DFM checks (overhangs, dual-prong floating islands, bridge span vs cantilever, multi-ray thin-wall thickness, bed adhesion & CoM stability, build volume + exclusion zones, multi-part clearance, AMS/MMU swap & purge estimation)
+  - 18+ mainstream printer profiles, 9 material profiles, & CNC Kitchen/Voron heat-set insert boss validation (extensible via JSON)
+  - MBR rotating-calipers auto-orientation + Bambu/Orca/Prusa multi-color `.3mf` metadata packaging
+  - **Live Browser Playground Integration**: interactive 360° WebGL DFM heatmap + 4-view diagnostic PNG + `param`-aware fix suggestions
+
+---
+
+## Mechanical CAD Addon & Commerce SDK (`v0.3.0+`)
+- [ ] **Opt-In `synmesh-cad` (WASM-First)**:
+  - Pure-Rust STEP importer with `ITEM_DEFINED_TRANSFORMATION` assembly transforms, rational NURBS weights, true Cox-de Boor curve evaluation, & `clipper2`-based `(u, v)` trimmed surface tessellation
+  - Exact lookup-table ISO 286-2 hole/shaft fits (`H7/g6`, bearing seats), metric fastener library, BVH-accelerated surface probes & named anchors, and undercut/pocket CNC machinability DFM
+- [ ] **Web Configurator SDK (`@synmesh/react` / `<synmesh-viewer>`)**: drop-in Apache-2.0 parametric 3D configurator with live volume/area pricing & instant client-side `.3mf` / `.glb` / `.step` export
 - [ ] **Video Pipeline Integration**: direct WebM/GIF/MP4 encoding & animated camera keyframe tracks
