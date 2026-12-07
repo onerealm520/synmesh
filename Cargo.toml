@@ -12,6 +12,10 @@ members = [
 version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
+repository = "https://github.com/onerealm520/synmesh"
+homepage = "https://onerealm520.github.io/synmesh/"
+keywords = ["3d", "cad", "csg", "manifold", "mcp"]
+categories = ["graphics", "rendering", "command-line-utilities"]
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

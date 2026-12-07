@@ -2,6 +2,11 @@
   "name": "synmesh",
   "version": "0.1.0",
   "description": "Apache-2.0 pure-Rust AI-agent-native headless 3D engine (WASM + CLI + MCP server, zero dependencies)",
+  "homepage": "https://onerealm520.github.io/synmesh/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onerealm520/synmesh.git"
+  },
   "license": "Apache-2.0",
   "type": "module",
   "main": "./lib/index.mjs",
@@ -14,8 +19,8 @@
     "./synmesh.wasm": "./wasm/synmesh.wasm"
   },
   "bin": {
-    "synmesh": "./bin/synmesh.mjs",
-    "synmesh-mcp": "./bin/synmesh-mcp.mjs"
+    "synmesh": "bin/synmesh.mjs",
+    "synmesh-mcp": "bin/synmesh-mcp.mjs"
   },
   "files": [
     "bin/",

@@ -1,16 +1,21 @@
 [package]
-name = "synmesh-cli"
+name = "synmesh"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+description = "Apache-2.0 pure-Rust AI-agent-native headless 3D engine CLI and <400-token MCP server"
 
 [[bin]]
 name = "synmesh"
 path = "src/main.rs"
 
 [dependencies]
-synmesh-core = { path = "../synmesh-core" }
-synmesh-lang = { path = "../synmesh-lang" }
-synmesh-export = { path = "../synmesh-export" }
+synmesh-core = { version = "0.1.0", path = "../synmesh-core" }
+synmesh-lang = { version = "0.1.0", path = "../synmesh-lang" }
+synmesh-export = { version = "0.1.0", path = "../synmesh-export" }
 serde.workspace = true
 serde_json.workspace = true

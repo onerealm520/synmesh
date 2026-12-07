@@ -23,7 +23,7 @@ jobs:
         run: cargo test --workspace
       - name: Build Native Release & Run Live Benchmark
         run: |
-          cargo build --release -p synmesh-cli
+          cargo build --release -p synmesh
           ./target/release/synmesh bench
       - name: Build Zero-Import Browser WASM
         run: |

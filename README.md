@@ -67,14 +67,14 @@ Features inside [playground/index.html](playground/index.html):
 
 ## 30-Second Quickstart
 
-### Option 1 — Zero-Install via Node / npm WASM (`synmesh`, ~660 KB gzip)
+### Option 1 — Zero-Install via npm WASM (`synmesh`, ~666 KB gzip)
 
 ```bash
 # Run live 800-box fuzz + 400-hole benchmark in WASM
-node packages/synmesh/bin/synmesh.mjs bench
+npx -y synmesh bench
 
 # Evaluate, lint, render 4-view PNG, and export GLB / 3MF
-node packages/synmesh/bin/synmesh.mjs eval --strict \
+npx -y synmesh eval --strict \
   --out out/thruster.glb --out out/thruster.3mf --render out/thruster.png \
   examples/07_scifi_thruster_loft_pipe.sm
 ```
@@ -82,8 +82,9 @@ node packages/synmesh/bin/synmesh.mjs eval --strict \
 ### Option 2 — Native Single Binary (`2.7 MB`, Pure Rust)
 
 ```bash
-cargo build --release -p synmesh-cli
-./target/release/synmesh eval --strict \
+cargo install synmesh
+synmesh bench
+synmesh eval --strict \
   --out out/thruster.glb \
   --out out/thruster.3mf \
   --render out/thruster_4view.png \
@@ -117,12 +118,14 @@ ffmpeg -y -framerate 24 -i out/turntable/frame_%04d.png -pix_fmt yuv420p turntab
 
 ### 4. Connect to Claude Code / Codex / Cursor / Antigravity via MCP
 
+Zero-install via `npx` (or point directly to the native `synmesh` binary):
+
 ```json
 {
   "mcpServers": {
     "synmesh": {
-      "command": "/path/to/synmesh/target/release/synmesh",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "-p", "synmesh", "synmesh-mcp"]
     }
   }
 }
