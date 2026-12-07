@@ -10,7 +10,7 @@ SynMesh is built on a clear philosophy: **100% Apache-2.0 clean-room pure Rust, 
 | **Native CLI + MCP Binary** | `< 3.0 MB` release binary | Instant cold start in CI, containers, & local agent loops |
 | **Browser / Edge WASM** | `< 1.0 MB` gzipped (zero imports) | Sub-second browser & Cloudflare Workers startup |
 | **Core MCP Schema Tax** | `< 750 tokens` (4 tools, CI-verified) | Minimal context overhead across all LLM labs |
-| **Vertical Addons** | Opt-in workspace crates (`0 bytes` core impact) | Keep the modeling kernel fast, tiny, and composable |
+| **Vertical Addons** | Pure-memory opt-in crates (`0 bytes` core impact) | One Rust core → Native CLI/`--mcp`, `npx` zero-install WASM CLI/`--mcp`, & Browser WASM |
 
 ---
 
@@ -48,8 +48,8 @@ SynMesh is built on a clear philosophy: **100% Apache-2.0 clean-room pure Rust, 
 
 ---
 
-## WASM-First 3D Printing Addon (`v0.2.5`) — Opt-In (`0 bytes` core impact)
-- [ ] **`synmesh-print` (Native CLI/MCP + Browser WASM)**:
+## 3D Printing Addon (`v0.2.5`) — Opt-In (`0 bytes` core impact)
+- [ ] **`synmesh-print` (Pure-Memory Core → Native CLI/`--mcp` + `npx -y synmesh-print` Zero-Install CLI/`--mcp` + Browser WASM)**:
   - Shared `TriBvh` spatial accelerator powering 9 pure-Rust DFM checks (overhangs, dual-prong floating islands, bridge span vs cantilever, multi-ray thin-wall thickness, bed adhesion & CoM stability, build volume + exclusion zones, multi-part clearance, AMS/MMU swap & purge estimation)
   - 18+ mainstream printer profiles, 9 material profiles, & CNC Kitchen/Voron heat-set insert boss validation (extensible via JSON)
   - MBR rotating-calipers auto-orientation + Bambu/Orca/Prusa multi-color `.3mf` metadata packaging
@@ -58,7 +58,7 @@ SynMesh is built on a clear philosophy: **100% Apache-2.0 clean-room pure Rust, 
 ---
 
 ## Mechanical CAD Addon & Commerce SDK (`v0.3.0+`)
-- [ ] **Opt-In `synmesh-cad` (WASM-First)**:
+- [ ] **Opt-In `synmesh-cad` (Pure-Memory Core → Native CLI/`--mcp` + `npx -y synmesh-cad` Zero-Install CLI/`--mcp` + Browser WASM)**:
   - Pure-Rust STEP importer with `ITEM_DEFINED_TRANSFORMATION` assembly transforms, rational NURBS weights, true Cox-de Boor curve evaluation, & `clipper2`-based `(u, v)` trimmed surface tessellation
   - Exact lookup-table ISO 286-2 hole/shaft fits (`H7/g6`, bearing seats), metric fastener library, BVH-accelerated surface probes & named anchors, and undercut/pocket CNC machinability DFM
 - [ ] **Web Configurator SDK (`@synmesh/react` / `<synmesh-viewer>`)**: drop-in Apache-2.0 parametric 3D configurator with live volume/area pricing & instant client-side `.3mf` / `.glb` / `.step` export
