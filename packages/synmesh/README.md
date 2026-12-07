@@ -1,6 +1,6 @@
 # `synmesh` (Apache-2.0)
 
-Zero-dependency WebAssembly edition of **SynMesh** — pure-Rust AI-agent-native headless 3D engine (`manifold-rust`, `~660 KB` gzipped WASM). Works in Node.js, Browsers, Cloudflare Workers, and Deno.
+Zero-dependency WebAssembly edition of **SynMesh** — pure-Rust AI-agent-native headless 3D engine (`manifold-rust`, `666 KB` gzipped WASM). Works in Node.js, Browsers, Cloudflare Workers, and Deno.
 
 ## Zero-Install CLI
 
@@ -16,7 +16,7 @@ npx -y synmesh eval --strict --out part.glb --render preview.png model.sm
   "mcpServers": {
     "synmesh": {
       "command": "npx",
-      "args": ["-y", "-p", "synmesh", "synmesh-mcp"]
+      "args": ["-y", "synmesh", "mcp"]
     }
   }
 }

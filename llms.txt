@@ -6,7 +6,7 @@
 - Language: SynMesh-Pipe declarative DSL (millimeters, Z-up)
 - Geometry Kernel: `manifold-rust` (guaranteed-manifold, parallel CSG, zero C++ dependencies)
 - Exports: glTF 2.0 `.glb` (PBR, `KHR_materials_transmission`, `KHR_materials_ior`, `KHR_materials_emissive_strength`), multi-color `.3mf` (Bambu/OrcaSlicer), binary `.stl`, silhouette-complete 3-view `.svg`, zero-GPU 4-view `.png`, 360-deg turntable PNG sequences
-- MCP Server: `synmesh mcp` — 4 tools (`eval`, `inspect`, `params`, `export`) under 800 tokens total
+- MCP Server: `npx -y synmesh mcp` (or native `synmesh mcp`) — 4 tools (`eval`, `inspect`, `params`, `export`), `~391` tokens (under 400 tokens total)
 
 ## Key Files
 - [SKILL.md](SKILL.md): Agent operating manual & visual self-check loop

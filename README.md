@@ -134,13 +134,13 @@ Zero-install via `npx` (or point directly to the native `synmesh` binary):
   "mcpServers": {
     "synmesh": {
       "command": "npx",
-      "args": ["-y", "-p", "synmesh", "synmesh-mcp"]
+      "args": ["-y", "synmesh", "mcp"]
     }
   }
 }
 ```
 
-The MCP server exposes just **4 tools (~328 tokens total)**:
+The MCP server exposes just **4 tools (~391 tokens, under 400 tokens total)**:
 - `eval` — Evaluate `SynMesh-Pipe` with optional `params`, `strict`, and inline `preview: true` (returns compact spatial metrics + base64 4-view PNG for single-turn visual self-checks!). Transactional rollback on error.
 - `inspect` — Query DFM, bounding box, metrics, `section_z` cross-sections, or `clearance_with` minimum gap.
 - `params` — Fetch standard JSON Schema + current resolved values.
@@ -185,8 +185,8 @@ part coolant_pipes = p | add(p | rotate(0, 0, 120)) | add(p | rotate(0, 0, 240))
 | `crates/synmesh-core` | `Solid` (`manifold-rust`), contour `shell`, `pipe`, `loft`, STL import, full PBR `Material`, `Scene`, JSON Schema `ParamSpec`, DFM, 800-box fuzz & 400-hole benchmarks |
 | `crates/synmesh-lang` | `SynMesh-Pipe` lexer/parser/evaluator (`and/or/not`, JSON `--params` overrides), compact LLM spec, GBNF grammar |
 | `crates/synmesh-export` | Pure-Rust indexed `.glb` (35° smooth/hard normals, PBR/transmission/emissive/textures), multi-color `.3mf` ZIP, binary `.stl`, silhouette-complete `.svg`, pure-Rust `.png`, 4-view studio & 360° turntable software rasterizer |
-| `crates/synmesh-cli` | Single-binary CLI + `~328`-token 4-tool stdio JSON-RPC 2.0 MCP server |
-| `crates/synmesh-wasm` | Zero-import `cdylib` (`wasm32-unknown-unknown`, `647 KB` gzip) powering the live browser playground |
+| `crates/synmesh-cli` | Single-binary CLI + `~391`-token (`<400`) 4-tool stdio JSON-RPC 2.0 MCP server |
+| `crates/synmesh-wasm` | Zero-import `cdylib` (`wasm32-unknown-unknown`, `666 KB` gzip) powering the live browser playground |
 
 ---
 
