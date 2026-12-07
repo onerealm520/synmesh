@@ -1,0 +1,19 @@
+# SynMesh (Apache-2.0)
+
+> Pure-Rust, AI-agent-native headless 3D modeling, rendering, and parametric engine built on `manifold-rust`.
+
+- License: Apache-2.0 (100% permissive for SaaS, games, client-side WASM, and commercial apps)
+- Language: SynMesh-Pipe declarative DSL (millimeters, Z-up)
+- Geometry Kernel: `manifold-rust` (guaranteed-manifold, parallel CSG, zero C++ dependencies)
+- Exports: glTF 2.0 `.glb` (PBR, `KHR_materials_transmission`, `KHR_materials_ior`, `KHR_materials_emissive_strength`), multi-color `.3mf` (Bambu/OrcaSlicer), binary `.stl`, silhouette-complete 3-view `.svg`, zero-GPU 4-view `.png`, 360-deg turntable PNG sequences
+- MCP Server: `synmesh mcp` — 4 tools (`eval`, `inspect`, `params`, `export`) under 800 tokens total
+
+## Key Files
+- [SKILL.md](SKILL.md): Agent operating manual & visual self-check loop
+- [grammar/synmesh.gbnf](grammar/synmesh.gbnf): GBNF constrained decoding grammar for local LLMs
+- [examples/01_gridfinity_bin.sm](examples/01_gridfinity_bin.sm): Parametric Gridfinity bin (3MF + text3d)
+- [examples/02_acrylic_display_case.sm](examples/02_acrylic_display_case.sm): Glass + LED display case + pricing metric
+- [examples/03_cyberpunk_neon_sign.sm](examples/03_cyberpunk_neon_sign.sm): Emissive neon game/video prop
+- [examples/04_homelab_10inch_rack.sm](examples/04_homelab_10inch_rack.sm): 10-inch homelab 1U rack mount
+- [examples/05_electronics_enclosure.sm](examples/05_electronics_enclosure.sm): PCB enclosure with standoffs & USB-C cutout
+- [examples/06_400_hole_plate.sm](examples/06_400_hole_plate.sm): 400-hole CSG benchmark (genus=400)

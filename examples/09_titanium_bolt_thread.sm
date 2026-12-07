@@ -1,0 +1,17 @@
+# Titanium Helical Hex Bolt (Showcases: watertight helical thread + hex head)
+param r_minor = 8.0 [4.0..14.0 step 1.0] "Minor Radius" "mm"
+param pitch = 3.2 [1.5..5.0 step 0.5] "Thread Pitch" "mm"
+param turns = 8 [4..14 step 1] "Thread Turns"
+param finish = "brushed_steel" ["brushed_steel", "gold", "matte_black"] "Alloy"
+
+let r_major = r_minor + pitch * 0.55
+let head_h = r_minor * 1.25
+let head_r = r_minor * 2.15
+
+# Hex bolt head (6-sided cylinder) + watertight helical screw shank
+let head = cyl(head_r, head_h, segs=6) | ground()
+let shank = thread(r_minor, r_major, pitch, turns, segs=36) | move(0, 0, head_h - 0.5)
+
+part bolt = head | add(shank) | mat(finish)
+
+metric total_height_mm = size_z(bolt)

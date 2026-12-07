@@ -1,0 +1,39 @@
+# Sci-Fi Ion Thruster Nozzle (Showcases: loft, contour shell, 3D swept pipe, emissive core)
+param nozzle_h = 90 [50..140 step 5] "Nozzle Height" "mm"
+param bell_r = 34 [22..48 step 2] "Exit Bell Radius" "mm"
+param glow = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "Plasma Core"
+
+# Smooth multi-section lofted thruster bell hollowed with true circular contour shell!
+part bell = loft([
+  (0, bell_r),
+  (nozzle_h * 0.35, bell_r * 0.72),
+  (nozzle_h * 0.68, bell_r * 0.44),
+  (nozzle_h, bell_r * 0.62)
+], segs=40)
+  | shell(3.2, floor=5.0)
+  | ground()
+  | mat("brushed_steel")
+
+# Glowing ion plasma chamber core inside the throat
+part plasma_core = sphere(bell_r * 0.34, segs=32)
+  | move(0, 0, nozzle_h * 0.64)
+  | mat(glow)
+
+# Twin external coolant fuel pipes swept cleanly along 3D paths with rounded elbows
+let pipe_path = [
+  (bell_r * 0.72, 0, nozzle_h * 0.92),
+  (bell_r * 1.08, 0, nozzle_h * 0.85),
+  (bell_r * 1.12, 0, nozzle_h * 0.38),
+  (bell_r * 0.88, 0, nozzle_h * 0.16)
+]
+let single_pipe = pipe(pipe_path, r=3.2, segs=16)
+part coolant_pipes = single_pipe
+  | add(single_pipe | rotate(0, 0, 120))
+  | add(single_pipe | rotate(0, 0, 240))
+  | mat("gold")
+
+# Mounting flange ring at top
+part flange = cyl(bell_r * 0.78, 6.0, segs=40)
+  | cut(cyl(bell_r * 0.46, 10.0, segs=32))
+  | move(0, 0, nozzle_h + 2.0)
+  | mat("matte_black")

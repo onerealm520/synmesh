@@ -1,0 +1,39 @@
+# Snap-Fit IoT Electronics Enclosure with PCB Standoffs & USB-C Cutout
+# Demonstrates: multi-part assembly, clearance verification, cross-section inspection, translucent lid.
+
+param pcb_w = 72 [40..150 step 2] "PCB Width" "mm"
+param pcb_d = 50 [30..120 step 2] "PCB Depth" "mm"
+param inner_h = 24 [14..60 step 2] "Internal Height" "mm"
+param lid_style = "frosted_acrylic" ["frosted_acrylic", "clear_acrylic", "matte_black", "bambu_orange"] "Lid Material"
+
+let wall = 2.6
+let outer_w = pcb_w + 2 * wall + 2.0
+let outer_d = pcb_d + 2 * wall + 2.0
+
+# Hollowed enclosure body with USB-C port on -X wall and vent slots on +Y wall
+let usb_cut = rounded_box(12.0, 9.5, 4.2, r=1.8, segs=16) | move(-outer_w / 2.0, 0.0, 9.0)
+let standoff = cyl(3.2, 6.0, segs=20) | cut(cyl(1.4, 8.0, segs=16))
+let m_pts = [
+  (-pcb_w / 2.0 + 4.0, -pcb_d / 2.0 + 4.0, 5.5),
+  ( pcb_w / 2.0 - 4.0, -pcb_d / 2.0 + 4.0, 5.5),
+  (-pcb_w / 2.0 + 4.0,  pcb_d / 2.0 - 4.0, 5.5),
+  ( pcb_w / 2.0 - 4.0,  pcb_d / 2.0 - 4.0, 5.5)
+]
+
+part body = rounded_box(outer_w, outer_d, inner_h + 2.6, r=5.0, segs=24)
+  | ground()
+  | shell(wall, floor=2.6)
+  | add(standoff, at=m_pts)
+  | cut(usb_cut)
+  | mat("matte_black")
+
+# LED status light pipe inside enclosure
+part status_led = sphere(3.5, segs=24) | move(pcb_w / 2.0 - 10.0, 0.0, 12.0) | mat("neon_cyan")
+
+# Translucent snap-fit top cover
+part lid = rounded_box(outer_w, outer_d, 3.2, r=5.0, segs=24)
+  | on(body)
+  | mat(lid_style)
+
+section(body, 10.0)
+clearance(status_led, lid)

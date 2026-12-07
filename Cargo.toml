@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/synmesh-core",
+    "crates/synmesh-lang",
+    "crates/synmesh-export",
+    "crates/synmesh-cli",
+    "crates/synmesh-wasm",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+crc32fast = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

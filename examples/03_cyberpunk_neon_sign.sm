@@ -1,0 +1,43 @@
+# Cyberpunk Neon Sign (Game Prop & Turntable Video Asset)
+# Demonstrates: HDR Emissive neon tubes, transparent backing plate, chrome standoffs, text3d.
+
+param title = "SYNMESH" "Sign Text"
+param neon = "neon_pink" ["neon_pink", "neon_cyan", "neon_amber"] "Neon Color"
+param accent = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "Frame Accent"
+
+# Frosted acrylic backing panel with 4 corner standoff mounting holes
+let holes = cyl(2.5, 12, segs=20)
+let corners = [(-78, -28, 0), (78, -28, 0), (-78, 28, 0), (78, 28, 0)]
+part backing = rounded_box(180, 76, 6, r=8, segs=24)
+  | cut(holes, at=corners)
+  | rotate(90, 0, 0)
+  | ground()
+  | mat("frosted_acrylic")
+
+# Emissive 3D neon lettering mounted proud of the backing plate
+part letters = text3d(title, size=24, depth=6)
+  | rotate(90, 0, 0)
+  | move(0, -6.0, 38.0)
+  | mat(neon)
+
+# Glowing outer neon border tube
+let frame_outer = rounded_box(164, 60, 5, r=6, segs=24)
+let frame_inner = rounded_box(156, 52, 8, r=4, segs=24)
+part border = frame_outer
+  | cut(frame_inner)
+  | rotate(90, 0, 0)
+  | move(0, -5.5, 38.0)
+  | mat(accent)
+
+# Brushed steel mounting standoffs
+let standoff = cyl(4.5, 16, segs=20) | rotate(90, 0, 0)
+part standoffs = standoff
+  | move(-78, 5, 10)
+  | add(standoff | move(78, 5, 10))
+  | add(standoff | move(-78, 5, 66))
+  | add(standoff | move(78, 5, 66))
+  | mat("brushed_steel")
+
+# Heavy matte-black desk display feet
+let foot = rounded_box(18, 44, 8, r=3, segs=16) | ground()
+part feet = foot | move(-58, 0, 0) | add(foot | move(58, 0, 0)) | mat("matte_black")

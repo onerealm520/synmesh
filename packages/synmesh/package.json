@@ -1,0 +1,42 @@
+{
+  "name": "synmesh",
+  "version": "0.1.0",
+  "description": "Apache-2.0 pure-Rust AI-agent-native headless 3D engine (WASM + CLI + MCP server, zero dependencies)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./lib/index.mjs",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.mjs"
+    },
+    "./synmesh.wasm": "./wasm/synmesh.wasm"
+  },
+  "bin": {
+    "synmesh": "./bin/synmesh.mjs",
+    "synmesh-mcp": "./bin/synmesh-mcp.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "wasm/synmesh.wasm",
+    "README.md"
+  ],
+  "keywords": [
+    "3d",
+    "cad",
+    "csg",
+    "manifold",
+    "gltf",
+    "glb",
+    "3mf",
+    "mcp",
+    "ai-agents",
+    "wasm",
+    "rust"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

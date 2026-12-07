@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SynMesh Live Playground — Apache-2.0 Pure-Rust WASM 3D Engine</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0d1424;
+      --panel-2: #111b30;
+      --border: #1e293b;
+      --border-hi: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%; width: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      height: 54px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+      background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
+    .logo {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #f472b6 100%);
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 15px; color: #04101f;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.04em; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .badge.green {
+      background: rgba(52, 211, 153, 0.12); color: var(--ok);
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+
+    .presets {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .presets::-webkit-scrollbar { display: none; }
+    .preset-btn {
+      background: var(--panel-2); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s;
+    }
+    .preset-btn:hover { color: var(--text); border-color: var(--border-hi); }
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.16); color: #e0f2fe;
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .actions {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .btn {
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border-hi); border-radius: 7px;
+      padding: 6px 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn:hover { background: #1a2742; border-color: #475569; }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8; color: #fff;
+    }
+    .btn.primary:hover { filter: brightness(1.1); }
+    .btn.bench {
+      background: rgba(168, 85, 247, 0.14);
+      border-color: rgba(168, 85, 247, 0.45);
+      color: #e9d5ff;
+    }
+    .btn.bench:hover { background: rgba(168, 85, 247, 0.24); }
+
+    /* Main Split Workspace */
+    main {
+      height: calc(100vh - 54px);
+      display: grid;
+      grid-template-columns: 430px 1fr;
+    }
+
+    /* Left Sidebar: Editor + Auto-Sliders + Telemetry */
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      min-height: 0;
+    }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted);
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+    }
+    .section-head:first-child { border-top: none; }
+
+    #codeEditor {
+      flex: 1 1 42%;
+      width: 100%; resize: none; border: none; outline: none;
+      background: #080d18; color: #dbeafe;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px; line-height: 1.55;
+      padding: 12px 14px;
+      tab-size: 2;
+    }
+
+    /* Auto-Generated Param Sliders */
+    #paramsPanel {
+      flex: 0 1 auto;
+      max-height: 36%;
+      overflow-y: auto;
+      padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      background: var(--panel);
+    }
+    .param-row {
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .param-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px;
+    }
+    .param-label { color: #cbd5e1; font-weight: 600; }
+    .param-val {
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11.5px; color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 1px 6px; border-radius: 4px;
+    }
+    input[type="range"] {
+      width: 100%; accent-color: #38bdf8; cursor: pointer; height: 4px;
+    }
+    .param-text, .param-select {
+      width: 100%; background: #080d18; color: var(--text);
+      border: 1px solid var(--border-hi); border-radius: 6px;
+      padding: 5px 8px; font-size: 12px; font-family: inherit;
+    }
+    .choices-wrap {
+      display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .choice-pill {
+      padding: 4px 8px; font-size: 11px; border-radius: 6px;
+      background: #0b1220; color: var(--muted);
+      border: 1px solid var(--border); cursor: pointer;
+    }
+    .choice-pill.active {
+      background: rgba(56, 189, 248, 0.18); color: #e0f2fe;
+      border-color: var(--accent);
+    }
+
+    /* Telemetry & Metrics */
+    #telemetry {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      background: #080d18;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11px; line-height: 1.5;
+      color: #cbd5e1;
+      max-height: 165px; overflow-y: auto;
+    }
+    .metrics-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;
+    }
+    .metric-chip {
+      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      background: rgba(251, 191, 36, 0.12); color: var(--warn);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    .err-box {
+      color: var(--err); white-space: pre-wrap;
+    }
+
+    /* Right Viewport */
+    .viewport-wrap {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #162138 0%, #070b14 75%);
+      overflow: hidden;
+    }
+    #canvasHost { width: 100%; height: 100%; }
+
+    .view-switcher {
+      position: absolute; top: 14px; left: 14px; z-index: 15;
+      display: flex; gap: 4px;
+      background: rgba(13, 20, 36, 0.84); backdrop-filter: blur(10px);
+      padding: 4px; border-radius: 9px; border: 1px solid var(--border-hi);
+    }
+    .view-tab {
+      background: transparent; border: none; color: var(--muted);
+      padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .view-tab.active {
+      background: rgba(56, 189, 248, 0.2); color: #e0f2fe;
+    }
+
+    .export-bar {
+      position: absolute; top: 14px; right: 14px; z-index: 15;
+      display: flex; gap: 6px;
+    }
+    .export-bar .btn {
+      background: rgba(13, 20, 36, 0.84); backdrop-filter: blur(10px);
+      font-size: 11.5px; padding: 6px 9px;
+    }
+
+    .hud-bottom {
+      position: absolute; bottom: 14px; left: 14px; right: 14px; z-index: 15;
+      display: flex; align-items: center; justify-content: space-between;
+      pointer-events: none;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(13, 20, 36, 0.82); backdrop-filter: blur(10px);
+      border: 1px solid var(--border-hi); border-radius: 8px;
+      padding: 6px 12px; font-family: ui-monospace, Menlo, monospace;
+      font-size: 11.5px; color: #cbd5e1;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .dot-ok {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 8px var(--ok); display: inline-block;
+    }
+
+    /* Overlay for 4-View PNG & SVG Blueprint */
+    #mediaOverlay {
+      position: absolute; inset: 0; z-index: 10;
+      display: none; align-items: center; justify-content: center;
+      background: #0b1120; padding: 62px 24px 56px;
+    }
+    #mediaOverlay.visible { display: flex; }
+    #mediaOverlay img {
+      max-width: 100%; max-height: 100%; border-radius: 10px;
+      border: 1px solid var(--border-hi); box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    #svgHost {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    }
+    #svgHost svg {
+      max-width: 100%; max-height: 100%; border-radius: 10px;
+      border: 1px solid var(--border-hi);
+    }
+
+    /* Live Benchmark Modal */
+    #benchModal {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(4, 8, 18, 0.78); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+    }
+    #benchModal.visible { display: flex; }
+    .modal-card {
+      width: 540px; max-width: 92vw;
+      background: #0d1424; border: 1px solid var(--border-hi);
+      border-radius: 14px; padding: 20px 22px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    }
+    .modal-card h2 { font-size: 16px; color: var(--accent); margin-bottom: 6px; }
+    .modal-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .bench-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+    }
+    .bench-box {
+      background: #080d18; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px;
+    }
+    .bench-box .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .bench-box .v { font-size: 20px; font-weight: 800; color: var(--ok); margin: 4px 0; font-family: ui-monospace, monospace; }
+    .bench-box .sub { font-size: 11px; color: #cbd5e1; font-family: ui-monospace, monospace; }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">S</div>
+      <span class="brand-title">SYNMESH</span>
+      <span class="badge">Apache-2.0</span>
+      <span class="badge green" id="wasmBadge">Loading WASM…</span>
+    </div>
+
+    <div class="presets" id="presetBar"></div>
+
+    <div class="actions">
+      <button class="btn bench" id="benchBtn">⚡ Live Browser Bench</button>
+      <button class="btn primary" id="runBtn">▶ Run</button>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="section-head">
+        <span>SynMesh-Pipe DSL</span>
+        <span style="font-weight:500;color:#64748b">⌘/Ctrl + Enter</span>
+      </div>
+      <textarea id="codeEditor" spellcheck="false"></textarea>
+
+      <div class="section-head">
+        <span>Auto-Generated JSON Schema Params</span>
+        <span id="paramCount" style="color:#38bdf8">0 params</span>
+      </div>
+      <div id="paramsPanel"></div>
+
+      <div class="section-head">
+        <span>Manifold DFM &amp; Metrics</span>
+        <span id="evalTimeBadge" style="color:#34d399">—</span>
+      </div>
+      <div id="telemetry">Initializing pure-Rust manifold-rust WASM kernel…</div>
+    </aside>
+
+    <section class="viewport-wrap">
+      <div class="view-switcher">
+        <button class="view-tab active" data-mode="3d">3D PBR + Bloom</button>
+        <button class="view-tab" data-mode="png">4-View PNG (Zero-GPU)</button>
+        <button class="view-tab" data-mode="svg">SVG Blueprint</button>
+      </div>
+
+      <div class="export-bar">
+        <button class="btn" id="spinBtn">⟳ Spin: OFF</button>
+        <button class="btn" data-export="glb">⬇ .GLB</button>
+        <button class="btn" data-export="3mf">⬇ .3MF</button>
+        <button class="btn" data-export="stl">⬇ .STL</button>
+        <button class="btn" data-export="obj">⬇ .OBJ</button>
+        <button class="btn" data-export="svg">⬇ .SVG</button>
+      </div>
+
+      <div id="canvasHost"></div>
+      <div id="mediaOverlay">
+        <img id="pngPreview" alt="SynMesh 4-View Studio Render" style="display:none" />
+        <div id="svgHost" style="display:none"></div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="hud-pill" id="hudStats">
+          <span class="dot-ok"></span>
+          <span>Ready</span>
+        </div>
+        <div class="hud-pill" style="color:#94a3b8">
+          Drag: Orbit · Scroll: Zoom · Right-Drag: Pan
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="benchModal">
+    <div class="modal-card">
+      <h2>⚡ Live Browser WASM Benchmark (manifold-rust)</h2>
+      <p>Executed right now inside your browser tab — zero server, 100% pure-Rust WebAssembly.</p>
+      <div class="bench-grid" id="benchResults"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn primary" id="closeBench">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { SynMeshWasm } from './synmesh.js';
+
+    const PRESETS = [
+      {
+        id: 'acrylic_case',
+        name: 'Acrylic Glass + LED Case',
+        code: `# Custom Acrylic Display Case with LED Strip & Live Pricing
+param width = 220 [100..400 step 10] "Case Width" "mm"
+param depth = 160 [80..320 step 10] "Case Depth" "mm"
+param height = 180 [80..360 step 10] "Case Height" "mm"
+param wall = 4.0 [3.0..8.0 step 1.0] "Acrylic Thickness" "mm"
+param base_finish = "matte_black" ["matte_black", "oak_wood", "brushed_steel", "matte_white"] "Base Material"
+param led_color = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "LED Accent"
+
+part base = rounded_box(width + 16, depth + 16, 18, r=4, segs=24)
+  | ground() | mat(base_finish)
+
+let led_outer = rounded_box(width - 2 * wall - 2, depth - 2 * wall - 2, 4, r=3, segs=20)
+let led_inner = rounded_box(width - 2 * wall - 10, depth - 2 * wall - 10, 6, r=2, segs=20)
+part led_strip = led_outer | cut(led_inner) | on(base) | mat(led_color)
+
+part acrylic_hood = box(width, depth, height)
+  | shell(wall, floor=wall)
+  | rotate(180, 0, 0) | on(base)
+  | mat("clear_acrylic", transmission=0.92, ior=1.49)
+
+part pedestal = cyl(32, 16, segs=36) | on(base) | mat("gold")
+
+metric acrylic_m2 = area(acrylic_hood) / 1000000.0
+metric price_usd = acrylic_m2 * 140.0 + 24.0`
+      },
+      {
+        id: 'neon_sign',
+        name: 'Cyberpunk Neon Sign',
+        code: `# Cyberpunk Neon Sign (Live Text + HDR Emissive Bloom)
+param title = "SYNMESH" "Sign Text"
+param neon = "neon_pink" ["neon_pink", "neon_cyan", "neon_amber"] "Neon Color"
+param accent = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "Frame Accent"
+
+let holes = cyl(2.5, 12, segs=20)
+let corners = [(-78, -28, 0), (78, -28, 0), (-78, 28, 0), (78, 28, 0)]
+part backing = rounded_box(180, 76, 6, r=8, segs=24)
+  | cut(holes, at=corners)
+  | rotate(90, 0, 0) | ground() | mat("frosted_acrylic")
+
+part letters = text3d(title, size=24, depth=6)
+  | rotate(90, 0, 0) | move(0, -6.0, 38.0) | mat(neon)
+
+let frame_outer = rounded_box(164, 60, 5, r=6, segs=24)
+let frame_inner = rounded_box(156, 52, 8, r=4, segs=24)
+part border = frame_outer | cut(frame_inner)
+  | rotate(90, 0, 0) | move(0, -5.5, 38.0) | mat(accent)
+
+let standoff = cyl(4.5, 16, segs=20) | rotate(90, 0, 0)
+part standoffs = standoff | move(-78, 5, 10)
+  | add(standoff | move(78, 5, 10))
+  | add(standoff | move(-78, 5, 66))
+  | add(standoff | move(78, 5, 66)) | mat("brushed_steel")
+
+let foot = rounded_box(18, 44, 8, r=3, segs=16) | ground()
+part feet = foot | move(-58, 0, 0) | add(foot | move(58, 0, 0)) | mat("matte_black")`
+      },
+      {
+        id: 'gridfinity',
+        name: 'Gridfinity 3MF Bin',
+        code: `# Parametric Gridfinity Bin (Multi-Color Bambu/OrcaSlicer 3MF)
+param units_x = 2 [1..4 step 1] "Grid X Units" "u"
+param units_y = 1 [1..3 step 1] "Grid Y Units" "u"
+param height = 42 [21..84 step 7] "Height" "mm"
+param label = "M3X10" "Front Label"
+param filament = "bambu_orange" ["bambu_orange", "matte_black", "matte_white", "brushed_steel"] "Filament"
+
+let w = units_x * 42.0 - 0.5
+let d = units_y * 42.0 - 0.5
+let mag_hole = cyl(3.1, 2.4, segs=24)
+let mag_pts = grid_points(units_x * 2, units_y * 2, 26.0, 26.0, 1.2)
+
+part bin = rounded_box(w, d, height, r=4.0, segs=24)
+  | ground() | shell(2.4, floor=5.0)
+  | cut(mag_hole, at=mag_pts) | mat(filament)
+
+part badge = text3d(label, size=9.0, depth=1.6)
+  | rotate(90, 0, 0) | move(0, -d / 2.0 - 0.4, height * 0.55)
+  | mat("matte_white")
+
+metric pla_grams = vol_cm3(bin) * 1.24 * 0.45`
+      },
+      {
+        id: 'homelab_rack',
+        name: '10" Homelab 1U Rack',
+        code: `# 10-Inch Homelab 1U Modular Rack Faceplate (Fits 256mm Bambu Bed)
+param device_w = 135 [80..185 step 5] "Device Width" "mm"
+param device_h = 30 [16..36 step 2] "Device Height" "mm"
+param vent_cols = 8 [2..12 step 1] "Vent Columns"
+param finish = "matte_black" ["matte_black", "brushed_steel", "bambu_orange"] "Material"
+
+let ear_slot = rounded_box(10.0, 6.4, 16.0, r=3.1, segs=16)
+let ear_pts = [(-118.25, -14, 0), (-118.25, 14, 0), (118.25, -14, 0), (118.25, 14, 0)]
+let vent_hole = cyl(2.2, 20.0, segs=14) | pattern_grid(vent_cols, 4, 6.0, 7.5) | move(78, 0, 0)
+
+part faceplate = rounded_box(254.0, 44.45, 5.0, r=2.5, segs=16)
+  | cut(box(device_w, device_h, 20.0) | move(-22, 0, 0))
+  | cut(ear_slot, at=ear_pts)
+  | cut(vent_hole) | ground() | mat(finish)
+
+part tray = box(device_w + 10.0, 4.0, 95.0)
+  | move(-22, -device_h / 2.0 - 2.0, 50.0) | mat(finish)
+
+part tag = text3d("10IN-1U", size=6.0, depth=1.2)
+  | move(78, 17.5, 5.4) | mat("bambu_orange")`
+      },
+      {
+        id: 'enclosure',
+        name: 'IoT PCB Enclosure',
+        code: `# Snap-Fit IoT Enclosure with Standoffs, USB-C & Status LED
+param pcb_w = 72 [44..140 step 4] "PCB Width" "mm"
+param pcb_d = 50 [34..110 step 4] "PCB Depth" "mm"
+param inner_h = 24 [14..50 step 2] "Internal Height" "mm"
+param lid_mat = "frosted_acrylic" ["frosted_acrylic", "clear_acrylic", "matte_black", "bambu_orange"] "Lid Finish"
+
+let wall = 2.6
+let ow = pcb_w + 2 * wall + 2.0
+let od = pcb_d + 2 * wall + 2.0
+let usb = rounded_box(12.0, 9.5, 4.2, r=1.8, segs=16) | move(-ow / 2.0, 0, 9.0)
+let post = cyl(3.2, 6.0, segs=18) | cut(cyl(1.4, 8.0, segs=14))
+let pts = [
+  (-pcb_w/2 + 4, -pcb_d/2 + 4, 5.5), (pcb_w/2 - 4, -pcb_d/2 + 4, 5.5),
+  (-pcb_w/2 + 4,  pcb_d/2 - 4, 5.5), (pcb_w/2 - 4,  pcb_d/2 - 4, 5.5)
+]
+
+part body = rounded_box(ow, od, inner_h + 2.6, r=5.0, segs=24)
+  | ground() | shell(wall, floor=2.6)
+  | add(post, at=pts) | cut(usb) | mat("matte_black")
+
+part led = sphere(3.5, segs=24) | move(pcb_w / 2.0 - 10.0, 0, 12.0) | mat("neon_cyan")
+part lid = rounded_box(ow, od, 3.2, r=5.0, segs=24) | on(body) | mat(lid_mat)
+
+clearance(led, lid)`
+      },
+      {
+        id: 'thruster',
+        name: 'Sci-Fi Thruster (Loft+Pipe)',
+        code: `# Sci-Fi Ion Thruster Nozzle (Smooth Loft + Contour Shell + 3D Swept Pipes)
+param nozzle_h = 90 [50..140 step 5] "Nozzle Height" "mm"
+param bell_r = 34 [22..48 step 2] "Bell Radius" "mm"
+param glow = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "Plasma Core"
+
+part bell = loft([
+  (0, bell_r), (nozzle_h * 0.35, bell_r * 0.72),
+  (nozzle_h * 0.68, bell_r * 0.44), (nozzle_h, bell_r * 0.62)
+], segs=40) | shell(3.2, floor=5.0) | ground() | mat("brushed_steel")
+
+part plasma_core = sphere(bell_r * 0.34, segs=28)
+  | move(0, 0, nozzle_h * 0.64) | mat(glow)
+
+let p = pipe([
+  (bell_r * 0.72, 0, nozzle_h * 0.92), (bell_r * 1.08, 0, nozzle_h * 0.85),
+  (bell_r * 1.12, 0, nozzle_h * 0.38), (bell_r * 0.88, 0, nozzle_h * 0.16)
+], r=3.2, segs=14)
+part coolant_pipes = p | add(p | rotate(0, 0, 120)) | add(p | rotate(0, 0, 240)) | mat("gold")
+
+part flange = cyl(bell_r * 0.78, 6.0, segs=40)
+  | cut(cyl(bell_r * 0.46, 10.0, segs=32))
+  | move(0, 0, nozzle_h + 2.0) | mat("matte_black")`
+      },
+      {
+        id: 'gears',
+        name: 'Meshing Gears',
+        code: `# Meshing Involute Spur Gears (gear + def macro + list comprehension)
+param module = 2.5 [1.5..4.0 step 0.5] "Module" "mm"
+param z1 = 12 [8..20 step 2] "Pinion Teeth"
+param z2 = 24 [16..36 step 2] "Wheel Teeth"
+param thickness = 10 [5..20 step 1] "Width" "mm"
+
+let cd = module * (z1 + z2) / 2.0
+def ring(n, r, z=0) = [(r * cos(360.0 * i / n), r * sin(360.0 * i / n), z) for i in range(n)]
+
+part pinion = gear(z1, module=module, h=thickness, bore=4.0)
+  | ground() | mat("brushed_steel")
+
+let hole = cyl(module * 1.4, thickness + 4.0, segs=22)
+part wheel = gear(z2, module=module, h=thickness, bore=5.0)
+  | cut(hole, at=ring(6, module * z2 * 0.28, 0.0))
+  | rotate(0, 0, 180.0 / z2) | move(cd, 0, 0) | ground() | mat("gold")
+
+metric gear_ratio = z2 / z1
+metric center_dist_mm = cd`
+      },
+      {
+        id: 'bolt',
+        name: 'Helical Bolt',
+        code: `# Titanium Helical Hex Bolt (Watertight thread + Hex Head)
+param r_minor = 8.0 [4.0..14.0 step 1.0] "Minor Radius" "mm"
+param pitch = 3.2 [1.5..5.0 step 0.5] "Pitch" "mm"
+param turns = 8 [4..14 step 1] "Turns"
+param finish = "brushed_steel" ["brushed_steel", "gold", "matte_black"] "Alloy"
+
+let r_major = r_minor + pitch * 0.55
+let head_h = r_minor * 1.25
+let head = cyl(r_minor * 2.15, head_h, segs=6) | ground()
+let shank = thread(r_minor, r_major, pitch, turns, segs=32) | move(0, 0, head_h - 0.5)
+
+part bolt = head | add(shank) | mat(finish)`
+      },
+      {
+        id: 'mug',
+        name: 'Ceramic Mug',
+        code: `# Ceramic Coffee Mug (Contour shell + arc_tube handle)
+param radius = 40 [30..52 step 2] "Radius" "mm"
+param height = 95 [70..125 step 5] "Height" "mm"
+param wall = 4.5 [3.0..7.0 step 0.5] "Wall" "mm"
+param glaze = "bambu_orange" ["bambu_orange", "matte_white", "matte_black", "oak_wood"] "Glaze"
+
+let cup = cyl(radius, height, segs=44) | ground() | shell(wall, floor=6.0)
+let handle = arc_tube(rx=radius * 0.56, rz=height * 0.30, start=-82, end=82, r=6.2, segs=20, center=(radius - 2.0, 0, height * 0.50))
+
+part mug = cup | add(handle) | mat(glaze)
+metric capacity_ml = (PI * (radius - wall) * (radius - wall) * (height - 6.0)) / 1000.0`
+      },
+      {
+        id: 'plate_400',
+        name: '400-Hole Plate (Stress)',
+        code: `# 400-Hole Perforated Plate (Guaranteed Genus = 400 in Browser WASM!)
+param cols = 20 [4..22 step 2] "Columns"
+param rows = 20 [4..22 step 2] "Rows"
+param pitch = 5.0 [3.5..8.0 step 0.5] "Pitch" "mm"
+param hole_r = 1.6 [0.8..2.4 step 0.2] "Hole Radius" "mm"
+
+let holes = cyl(hole_r, 12.0, segs=14) | pattern_grid(cols, rows, pitch, pitch)
+part plate = box(cols * pitch + 10, rows * pitch + 10, 4.0)
+  | cut(holes) | ground() | mat("brushed_steel")
+
+metric exact_genus = genus(plate)`
+      }
+    ];
+
+    // --- Three.js Studio Scene + Silky 60fps Drag + 0% Idle CPU/GPU ---
+    const canvasHost = document.getElementById('canvasHost');
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.transmissionResolutionScale = 0.5; // 4x faster glass refraction pass
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    canvasHost.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x090f1d);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.004, 40);
+    camera.position.set(0.32, 0.23, 0.36);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.1;
+    controls.autoRotate = false;
+    controls.autoRotateSpeed = 1.2;
+
+    // Subtle studio floor + grid
+    const grid = new THREE.GridHelper(0.8, 32, 0x334155, 0x162033);
+    grid.position.y = -0.0004;
+    scene.add(grid);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    keyLight.position.set(1.5, 2.5, 2.0);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
+    rimLight.position.set(-2.0, 1.2, -1.8);
+    scene.add(rimLight);
+
+    // Half-resolution UnrealBloomPass (4x faster GPU, identical soft neon halo!)
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(320, 240), 0.36, 0.45, 0.92);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    let sceneHasEmissive = false;
+    let rafId = null;
+    let isDragging = false;
+    let wakeUntil = 0;
+
+    function renderFrame() {
+      if (sceneHasEmissive) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+    }
+
+    function requestRender(durationMs = 250) {
+      wakeUntil = Math.max(wakeUntil, performance.now() + durationMs);
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function tick(now) {
+      rafId = null;
+      if (document.hidden || viewMode !== '3d') return;
+      controls.update();
+      renderFrame();
+      if (controls.autoRotate || isDragging || now < wakeUntil) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    controls.addEventListener('start', () => {
+      isDragging = true;
+      requestRender(800);
+    });
+    controls.addEventListener('end', () => {
+      isDragging = false;
+      requestRender(750);
+    });
+    controls.addEventListener('change', () => {
+      if (!isDragging) requestRender(450);
+    });
+    renderer.domElement.addEventListener('wheel', () => requestRender(650), { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && viewMode === '3d') requestRender(200);
+    });
+
+    function resizeViewport() {
+      const w = canvasHost.clientWidth || 800;
+      const h = canvasHost.clientHeight || 600;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.resolution.set(Math.max(1, w >> 1), Math.max(1, h >> 1));
+      requestRender(200);
+    }
+    window.addEventListener('resize', resizeViewport);
+    resizeViewport();
+
+    // --- State & DOM bindings ---
+    let synmesh = null;
+    let activePreset = PRESETS[0];
+    let currentParams = {};
+    let viewMode = '3d';
+    let currentRoot = null;
+    let lastSchemaKey = '';
+    const gltfLoader = new GLTFLoader();
+
+    const codeEditor = document.getElementById('codeEditor');
+    const paramsPanel = document.getElementById('paramsPanel');
+    const paramCount = document.getElementById('paramCount');
+    const telemetry = document.getElementById('telemetry');
+    const evalTimeBadge = document.getElementById('evalTimeBadge');
+    const hudStats = document.getElementById('hudStats');
+    const wasmBadge = document.getElementById('wasmBadge');
+    const mediaOverlay = document.getElementById('mediaOverlay');
+    const pngPreview = document.getElementById('pngPreview');
+    const svgHost = document.getElementById('svgHost');
+
+    // Render preset buttons
+    const presetBar = document.getElementById('presetBar');
+    for (const p of PRESETS) {
+      const b = document.createElement('button');
+      b.className = 'preset-btn' + (p.id === activePreset.id ? ' active' : '');
+      b.textContent = p.name;
+      b.onclick = () => selectPreset(p);
+      b.dataset.id = p.id;
+      presetBar.appendChild(b);
+    }
+
+    function selectPreset(preset) {
+      activePreset = preset;
+      currentParams = {};
+      lastSchemaKey = '';
+      codeEditor.value = preset.code;
+      document.querySelectorAll('.preset-btn').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === preset.id);
+      });
+      runEval(true);
+    }
+
+    function renderParamsUI(schema, values) {
+      const props = schema?.properties || {};
+      const keys = Object.keys(props);
+      paramCount.textContent = `${keys.length} param${keys.length === 1 ? '' : 's'}`;
+      const schemaKey = JSON.stringify(props);
+      if (schemaKey === lastSchemaKey) {
+        // Update displayed values only
+        for (const k of keys) {
+          const valSpan = document.querySelector(`[data-pval="${k}"]`);
+          if (valSpan) valSpan.textContent = formatVal(values[k], props[k]['x-unit']);
+        }
+        return;
+      }
+      lastSchemaKey = schemaKey;
+      paramsPanel.innerHTML = '';
+
+      if (keys.length === 0) {
+        paramsPanel.innerHTML = `<div style="font-size:12px;color:#64748b">Declare <code>param width = 120 [40..300]</code> to auto-generate live sliders.</div>`;
+        return;
+      }
+
+      for (const name of keys) {
+        const spec = props[name];
+        const curVal = values[name] ?? spec.default;
+        const row = document.createElement('div');
+        row.className = 'param-row';
+
+        const top = document.createElement('div');
+        top.className = 'param-top';
+        const label = document.createElement('span');
+        label.className = 'param-label';
+        label.textContent = spec.title || name;
+        const valSpan = document.createElement('span');
+        valSpan.className = 'param-val';
+        valSpan.dataset.pval = name;
+        valSpan.textContent = formatVal(curVal, spec['x-unit']);
+        top.append(label, valSpan);
+        row.appendChild(top);
+
+        if (Array.isArray(spec.enum)) {
+          const wrap = document.createElement('div');
+          wrap.className = 'choices-wrap';
+          for (const ch of spec.enum) {
+            const pill = document.createElement('button');
+            pill.className = 'choice-pill' + (curVal === ch ? ' active' : '');
+            pill.textContent = ch;
+            pill.onclick = () => {
+              currentParams[name] = ch;
+              wrap.querySelectorAll('.choice-pill').forEach(x => x.classList.toggle('active', x.textContent === ch));
+              runEval(false);
+            };
+            wrap.appendChild(pill);
+          }
+          row.appendChild(wrap);
+        } else if (spec.type === 'number' || spec.type === 'integer') {
+          const slider = document.createElement('input');
+          slider.type = 'range';
+          slider.min = spec.minimum ?? 0;
+          slider.max = spec.maximum ?? Math.max(curVal * 2, 100);
+          slider.step = spec.multipleOf ?? 1;
+          slider.value = curVal;
+          slider.oninput = () => {
+            const v = parseFloat(slider.value);
+            currentParams[name] = v;
+            valSpan.textContent = formatVal(v, spec['x-unit']);
+            scheduleEval(false);
+          };
+          row.appendChild(slider);
+        } else {
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'param-text';
+          inp.value = String(curVal ?? '');
+          inp.oninput = () => {
+            currentParams[name] = inp.value;
+            valSpan.textContent = inp.value;
+            scheduleEval(false);
+          };
+          row.appendChild(inp);
+        }
+        paramsPanel.appendChild(row);
+      }
+    }
+
+    function formatVal(v, unit) {
+      if (typeof v === 'number') {
+        const s = Number.isInteger(v) ? String(v) : v.toFixed(1);
+        return unit ? `${s} ${unit}` : s;
+      }
+      return String(v ?? '');
+    }
+
+    let debounceTimer = null;
+    function scheduleEval(refitCamera) {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => runEval(refitCamera), 45);
+    }
+
+    function runEval(refitCamera = false) {
+      if (!synmesh) return;
+      try {
+        const meta = synmesh.eval(codeEditor.value, currentParams, true);
+        renderParamsUI(meta.schema, meta.values);
+
+        const rep = meta.report;
+        const sz = [
+          rep.scene_bbox.max[0] - rep.scene_bbox.min[0],
+          rep.scene_bbox.max[1] - rep.scene_bbox.min[1],
+          rep.scene_bbox.max[2] - rep.scene_bbox.min[2],
+        ];
+        evalTimeBadge.textContent = `${meta.elapsedMs.toFixed(1)} ms WASM`;
+
+        // Metrics chips + summary
+        let html = '';
+        const mEntries = Object.entries(rep.metrics || {});
+        if (mEntries.length) {
+          html += '<div class="metrics-strip">';
+          for (const [k, v] of mEntries) {
+            const disp = k.includes('price') || k.includes('usd') ? `$${v.toFixed(2)}` : v.toFixed(2);
+            html += `<span class="metric-chip">${k}: ${disp}</span>`;
+          }
+          html += '</div>';
+        }
+        html += `<div style="white-space:pre-wrap">${escapeHtml(meta.summary)}</div>`;
+        telemetry.innerHTML = html;
+
+        hudStats.innerHTML = `<span class="dot-ok"></span><span>${sz[0].toFixed(0)}×${sz[1].toFixed(0)}×${sz[2].toFixed(0)} mm · ${rep.part_count} parts · ${rep.total_triangles.toLocaleString()} tris · WT:${rep.ok ? 'OK' : 'FAIL'} · ${meta.elapsedMs.toFixed(1)} ms</span>`;
+
+        // Always update 3D GLB scene
+        const { bytes: glbBytes } = synmesh.exportBytes('glb');
+        gltfLoader.parse(glbBytes.buffer, '', (gltf) => {
+          if (currentRoot) scene.remove(currentRoot);
+          currentRoot = gltf.scene;
+          sceneHasEmissive = false;
+          currentRoot.traverse((obj) => {
+            if (obj.isMesh && obj.material) {
+              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+              for (const m of mats) {
+                if (m.emissive && (m.emissive.r > 0.01 || m.emissive.g > 0.01 || m.emissive.b > 0.01)) {
+                  sceneHasEmissive = true;
+                }
+              }
+            }
+          });
+          scene.add(currentRoot);
+
+          if (refitCamera) {
+            const box = new THREE.Box3().setFromObject(currentRoot);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z, 0.06);
+            controls.target.copy(center);
+            camera.position.set(
+              center.x + maxDim * 1.35,
+              center.y + maxDim * 0.92,
+              center.z + maxDim * 1.48
+            );
+            controls.update();
+          }
+          requestRender(350);
+        });
+
+        refreshActiveMediaOverlay();
+      } catch (err) {
+        telemetry.innerHTML = `<div class="err-box">ERROR: ${escapeHtml(err.message || String(err))}</div>`;
+      }
+    }
+
+    function refreshActiveMediaOverlay() {
+      if (!synmesh) return;
+      if (viewMode === '3d') {
+        mediaOverlay.classList.remove('visible');
+        pngPreview.style.display = 'none';
+        svgHost.style.display = 'none';
+      } else if (viewMode === 'png') {
+        const { bytes } = synmesh.exportBytes('png', 380);
+        const blob = new Blob([bytes], { type: 'image/png' });
+        if (pngPreview.dataset.url) URL.revokeObjectURL(pngPreview.dataset.url);
+        const url = URL.createObjectURL(blob);
+        pngPreview.dataset.url = url;
+        pngPreview.src = url;
+        pngPreview.style.display = 'block';
+        svgHost.style.display = 'none';
+        mediaOverlay.classList.add('visible');
+      } else if (viewMode === 'svg') {
+        const { bytes } = synmesh.exportBytes('svg');
+        svgHost.innerHTML = new TextDecoder().decode(bytes);
+        svgHost.style.display = 'flex';
+        pngPreview.style.display = 'none';
+        mediaOverlay.classList.add('visible');
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // View mode tabs
+    document.querySelectorAll('.view-tab').forEach(btn => {
+      btn.onclick = () => {
+        viewMode = btn.dataset.mode;
+        document.querySelectorAll('.view-tab').forEach(b => b.classList.toggle('active', b === btn));
+        refreshActiveMediaOverlay();
+        if (viewMode === '3d') requestRender(250);
+      };
+    });
+
+    // Spin toggle
+    const spinBtn = document.getElementById('spinBtn');
+    spinBtn.onclick = () => {
+      controls.autoRotate = !controls.autoRotate;
+      spinBtn.textContent = controls.autoRotate ? '⟳ Spin: ON' : '⟳ Spin: OFF';
+      if (controls.autoRotate) requestRender(250);
+    };
+
+    // Export downloads
+    document.querySelectorAll('[data-export]').forEach(btn => {
+      btn.onclick = () => {
+        if (!synmesh) return;
+        const fmt = btn.dataset.export;
+        const { bytes } = synmesh.exportBytes(fmt);
+        const mime = {
+          glb: 'model/gltf-binary',
+          '3mf': 'application/vnd.ms-package.3dmanufacturing-3dmodel+xml',
+          stl: 'application/octet-stream',
+          obj: 'text/plain',
+          svg: 'image/svg+xml'
+        }[fmt] || 'application/octet-stream';
+        const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `synmesh_${activePreset.id}.${fmt}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+    });
+
+    // Run & Editor shortcuts
+    document.getElementById('runBtn').onclick = () => runEval(false);
+    codeEditor.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runEval(false);
+      }
+    });
+    let editTimer = null;
+    codeEditor.addEventListener('input', () => {
+      clearTimeout(editTimer);
+      editTimer = setTimeout(() => runEval(false), 320);
+    });
+
+    // Live Browser Benchmark Modal
+    const benchModal = document.getElementById('benchModal');
+    const benchResults = document.getElementById('benchResults');
+    document.getElementById('benchBtn').onclick = () => {
+      if (!synmesh) return;
+      benchModal.classList.add('visible');
+      benchResults.innerHTML = `<div class="bench-box" style="grid-column:1/-1"><div class="k">Running 800 Coplanar Box CSG Fuzz + 400-Hole Plate in WASM…</div></div>`;
+      setTimeout(() => {
+        const res = synmesh.bench();
+        const f = res.fuzz;
+        const p = res.plate;
+        benchResults.innerHTML = `
+          <div class="bench-box">
+            <div class="k">800-Box Coplanar Fuzz</div>
+            <div class="v">${f.passed}/${f.total_cases} PASS</div>
+            <div class="sub">Non-manifold: ${f.non_manifold_failures} · Drift: ${f.volume_drift_failures}<br>Max rel err: ${f.max_rel_vol_error.toExponential(2)}</div>
+          </div>
+          <div class="bench-box">
+            <div class="k">400-Hole Plate CSG</div>
+            <div class="v">Genus ${p.genus}</div>
+            <div class="sub">Watertight: ${p.watertight} · ${p.triangles.toLocaleString()} tris</div>
+          </div>
+          <div class="bench-box" style="grid-column:1/-1">
+            <div class="k">Total Browser WASM Execution Time (Single-Threaded)</div>
+            <div class="v">${res.totalMs.toFixed(1)} ms</div>
+            <div class="sub">WASM Binary Size: ${(synmesh.wasmBytesLen / 1024).toFixed(0)} KB · Zero server calls</div>
+          </div>`;
+      }, 30);
+    };
+    document.getElementById('closeBench').onclick = () => benchModal.classList.remove('visible');
+
+    // Boot WASM!
+    (async () => {
+      try {
+        synmesh = await SynMeshWasm.load('./synmesh.wasm');
+        wasmBadge.textContent = `WASM ${(synmesh.wasmBytesLen / 1024).toFixed(0)} KB`;
+        selectPreset(PRESETS[0]);
+      } catch (err) {
+        wasmBadge.textContent = 'WASM Error';
+        telemetry.innerHTML = `<div class="err-box">Failed to load synmesh.wasm: ${escapeHtml(err.message)}</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

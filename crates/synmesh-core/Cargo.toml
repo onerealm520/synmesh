@@ -1,0 +1,15 @@
+[package]
+name = "synmesh-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+manifold-rust = { version = "0.19.6", features = ["parallel"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+manifold-rust = { version = "0.19.6" }

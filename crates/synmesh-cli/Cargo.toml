@@ -1,0 +1,16 @@
+[package]
+name = "synmesh-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "synmesh"
+path = "src/main.rs"
+
+[dependencies]
+synmesh-core = { path = "../synmesh-core" }
+synmesh-lang = { path = "../synmesh-lang" }
+synmesh-export = { path = "../synmesh-export" }
+serde.workspace = true
+serde_json.workspace = true

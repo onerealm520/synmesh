@@ -1,0 +1,10 @@
+[package]
+name = "synmesh-lang"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+synmesh-core = { path = "../synmesh-core" }
+serde.workspace = true
+serde_json.workspace = true

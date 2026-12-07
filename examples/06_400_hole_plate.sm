@@ -1,0 +1,20 @@
+# 400-Hole Perforated Plate (Direct Benchmark vs. forma Issue #193: 3-11 seconds)
+# SynMesh cuts all 400 holes in a single parallel manifold-rust CSG pass with genus = 400!
+
+param cols = 20 [4..25 step 1] "Hole Columns"
+param rows = 20 [4..25 step 1] "Hole Rows"
+param pitch = 5.0 [3.0..10.0 step 0.5] "Hole Pitch" "mm"
+param hole_r = 1.6 [0.8..3.0 step 0.1] "Hole Radius" "mm"
+
+let plate_w = cols * pitch + 10.0
+let plate_d = rows * pitch + 10.0
+
+let holes = cyl(hole_r, 12.0, segs=16) | pattern_grid(cols, rows, pitch, pitch)
+
+part plate = box(plate_w, plate_d, 4.0)
+  | cut(holes)
+  | ground()
+  | mat("brushed_steel")
+
+metric expected_genus = cols * rows
+metric actual_genus = genus(plate)

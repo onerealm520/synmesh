@@ -1,0 +1,12 @@
+# Parametric Ceramic Coffee Mug (Showcases: contour shell + arc_tube ergonomic handle)
+param radius = 40 [30..55 step 2] "Outer Radius" "mm"
+param height = 95 [70..130 step 5] "Mug Height" "mm"
+param wall = 4.5 [3.0..7.0 step 0.5] "Wall Thickness" "mm"
+param glaze = "bambu_orange" ["bambu_orange", "matte_white", "matte_black", "oak_wood"] "Ceramic Glaze"
+
+let cup = cyl(radius, height, segs=48) | ground() | shell(wall, floor=6.0)
+let handle = arc_tube(rx=radius * 0.56, rz=height * 0.30, start=-82, end=82, r=6.2, segs=22, center=(radius - 2.0, 0.0, height * 0.50))
+
+part mug = cup | add(handle) | mat(glaze)
+
+metric capacity_ml = (PI * (radius - wall) * (radius - wall) * (height - 6.0)) / 1000.0

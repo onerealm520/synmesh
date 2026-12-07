@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - name: Clippy (-D warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Workspace Unit Tests
+        run: cargo test --workspace
+      - name: Build Native Release & Run Live Benchmark
+        run: |
+          cargo build --release -p synmesh-cli
+          ./target/release/synmesh bench
+      - name: Build Zero-Import Browser WASM
+        run: |
+          cargo build --release -p synmesh-wasm --target wasm32-unknown-unknown
+          ls -lh target/wasm32-unknown-unknown/release/synmesh_wasm.wasm

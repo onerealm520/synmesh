@@ -1,0 +1,35 @@
+# Custom Acrylic Display Case with LED Strip & Live Pricing (Shopify/E-Commerce Configurator)
+# Demonstrates: KHR_materials_transmission glass, KHR_materials_emissive_strength LED, JSON params, pricing metric.
+
+param width = 220 [100..500 step 10] "Case Width" "mm"
+param depth = 160 [80..400 step 10] "Case Depth" "mm"
+param height = 180 [80..450 step 10] "Case Height" "mm"
+param wall = 4.0 [3.0..8.0 step 1.0] "Acrylic Thickness" "mm"
+param base_finish = "matte_black" ["matte_black", "oak_wood", "brushed_steel", "matte_white"] "Base Material"
+param led_color = "neon_cyan" ["neon_cyan", "neon_pink", "neon_amber"] "LED Accent"
+
+# Weighted plinth base with recessed channel for acrylic hood
+part base = rounded_box(width + 16, depth + 16, 18, r=4, segs=24)
+  | ground()
+  | mat(base_finish)
+
+# Glowing recessed LED perimeter strip (cleanly nested inside acrylic walls -> LINT=CLEAN!)
+let led_outer = rounded_box(width - 2 * wall - 2, depth - 2 * wall - 2, 4, r=3, segs=20)
+let led_inner = rounded_box(width - 2 * wall - 10, depth - 2 * wall - 10, 6, r=2, segs=20)
+part led_strip = led_outer | cut(led_inner) | on(base) | mat(led_color)
+
+# Crystal-clear acrylic hood (exports KHR_materials_transmission + IOR 1.49 to glTF 2.0!)
+part acrylic_hood = box(width, depth, height)
+  | shell(wall, floor=wall)
+  | rotate(180, 0, 0)
+  | on(base)
+  | mat("clear_acrylic", transmission=0.92, ior=1.49)
+
+# Inner collectible pedestal
+part pedestal = cyl(32, 16, segs=36) | on(base) | mat("gold")
+
+# Live e-commerce pricing formula (surface area + base + LED kit)
+metric acrylic_area_m2 = area(acrylic_hood) / 1000000.0
+metric est_price_usd = acrylic_area_m2 * 140.0 + 24.0
+section(acrylic_hood, height * 0.5)
+clearance(pedestal, acrylic_hood)

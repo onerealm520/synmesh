@@ -1,0 +1,23 @@
+# Meshing Involute Spur Gear Pair (Showcases: gear, def macro, list comprehension)
+param module = 2.5 [1.5..4.0 step 0.5] "Gear Module" "mm"
+param z1 = 12 [8..20 step 2] "Pinion Teeth"
+param z2 = 24 [16..36 step 2] "Wheel Teeth"
+param thickness = 10 [5..20 step 1] "Face Width" "mm"
+
+let cd = module * (z1 + z2) / 2.0
+def ring(n, r, z=0) = [(r * cos(360.0 * i / n), r * sin(360.0 * i / n), z) for i in range(n)]
+
+part pinion = gear(z1, module=module, h=thickness, bore=4.0)
+  | ground()
+  | mat("brushed_steel")
+
+let cutout = cyl(module * 1.4, thickness + 4.0, segs=24)
+part wheel = gear(z2, module=module, h=thickness, bore=5.0)
+  | cut(cutout, at=ring(6, module * z2 * 0.28, 0.0))
+  | rotate(0, 0, 180.0 / z2)
+  | move(cd, 0, 0)
+  | ground()
+  | mat("gold")
+
+metric gear_ratio = z2 / z1
+metric center_dist_mm = cd

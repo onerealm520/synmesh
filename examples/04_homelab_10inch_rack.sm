@@ -1,0 +1,42 @@
+# 10-Inch Homelab 1U Modular Rack Faceplate (r/homelab / 3D Printing Killer Use Case)
+# Demonstrates: exact parametric mounting ears, vent slot array, keystone cutouts, DFM bed fit check.
+
+param device_w = 135 [80..190 step 1] "Device Cutout Width" "mm"
+param device_h = 30 [16..38 step 1] "Device Cutout Height" "mm"
+param vent_cols = 8 [2..16 step 1] "Vent Columns"
+param finish = "matte_black" ["matte_black", "brushed_steel", "bambu_orange"] "Material"
+
+# Standard 10-inch rack width = 254.0mm, 1U height = 44.45mm (fits 256mm Bambu bed!)
+let rack_w = 254.0
+let rack_h = 44.45
+let face_t = 5.0
+
+# EIA rack ear mounting slots (236.5mm center-to-center)
+let ear_slot = rounded_box(10.0, 6.4, 16.0, r=3.1, segs=16)
+let ear_pts = [
+  (-118.25, -14.0, 0), (-118.25, 14.0, 0),
+  ( 118.25, -14.0, 0), ( 118.25, 14.0, 0)
+]
+
+# Cooling vent perforation grid on the right wing
+let vent_hole = cyl(2.2, 20.0, segs=16) | pattern_grid(vent_cols, 4, 6.0, 7.5) | move(78.0, 0.0, 0.0)
+
+# Main faceplate (lies flat on Z=0 for zero-support 3D printing!)
+part faceplate = rounded_box(rack_w, rack_h, face_t, r=2.5, segs=16)
+  | cut(box(device_w, device_h, 20.0) | move(-22.0, 0.0, 0.0))
+  | cut(ear_slot, at=ear_pts)
+  | cut(vent_hole)
+  | ground()
+  | mat(finish)
+
+# Rear device support shelf
+part tray = box(device_w + 10.0, 4.0, 95.0)
+  | move(-22.0, -device_h / 2.0 - 2.0, 50.0)
+  | mat(finish)
+
+# Accent status label
+part tag = text3d("10IN-1U", size=6.0, depth=1.2)
+  | move(78.0, 17.5, face_t + 0.4)
+  | mat("bambu_orange")
+
+metric fits_bambu_256 = if size_x(faceplate) <= 256.0 then 1.0 else 0.0

@@ -1,0 +1,33 @@
+# Gridfinity 2x1 Parametric Storage Bin (3D Printing / MakerWorld / Bambu 3MF)
+# Demonstrates: param JSON Schema, rounded_box, shell, magnet cutouts, text3d label, DFM metrics.
+
+param units_x = 2 [1..4 step 1] "Grid X Units" "u"
+param units_y = 1 [1..4 step 1] "Grid Y Units" "u"
+param height = 42 [21..84 step 7] "Total Height" "mm"
+param label = "M3X10" "Front Label"
+param color_preset = "bambu_orange" ["bambu_orange", "matte_black", "matte_white", "brushed_steel"] "Filament"
+
+let pitch = 42.0
+let w = units_x * pitch - 0.5
+let d = units_y * pitch - 0.5
+
+# Magnet holes (6x2mm neodymium) at each 42mm unit corner
+let mag_hole = cyl(3.1, 2.4, segs=24)
+let mag_pts = grid_points(units_x * 2, units_y * 2, 26.0, 26.0, 1.2)
+
+# Main hollowed bin with front label recess + magnet sockets
+part bin = rounded_box(w, d, height, r=4.0, segs=24)
+  | ground()
+  | shell(2.4, floor=5.0)
+  | cut(mag_hole, at=mag_pts)
+  | mat(color_preset)
+
+# Multi-color AMS/MMU contrasting embossed label plate on front face
+part badge = text3d(label, size=9.0, depth=1.6)
+  | rotate(90, 0, 0)
+  | move(0, -d / 2.0 - 0.4, height * 0.55)
+  | mat("matte_white")
+
+metric est_filament_g = vol_cm3(bin) * 1.24 * 0.45
+section(bin, 20.0)
+clearance(bin, badge)
