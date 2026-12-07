@@ -9,7 +9,7 @@ use std::io::{self, BufRead, Write};
 use std::path::Path;
 use std::time::Instant;
 
-/// Compact 4-tool MCP schema engineered to stay well under 800 tokens total!
+/// Compact 4-tool MCP schema engineered to stay under 400 tokens total (~391 measured).
 pub fn tools_list_json() -> Value {
     json!([
         {
@@ -394,13 +394,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_mcp_schema_strictly_under_800_tokens() {
+    fn test_mcp_schema_strictly_under_400_tokens() {
         let tools = tools_list_json();
         let arr = tools.as_array().unwrap();
         assert_eq!(arr.len(), 4);
         let raw = serde_json::to_string(&tools).unwrap();
         let est_tokens = (raw.len() as f64 / 4.0).ceil() as usize;
-        assert!(est_tokens < 800, "MCP schema too large: ~{} tokens", est_tokens);
+        assert!(est_tokens < 400, "MCP schema too large: ~{} tokens", est_tokens);
     }
 
     #[test]

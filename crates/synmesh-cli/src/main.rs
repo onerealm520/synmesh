@@ -62,7 +62,7 @@ USAGE:
   synmesh params <file|->                Export JSON Schema for all declared `param` sliders/enums
   synmesh spec [--gbnf]                  Print compact LLM DSL spec (or GBNF constrained grammar)
   synmesh bench                          Run live 800-box coplanar fuzz + 400-hole CSG benchmark
-  synmesh mcp                            Start <800-token 4-tool MCP server over stdio JSON-RPC 2.0
+  synmesh mcp                            Start <400-token 4-tool MCP server over stdio JSON-RPC 2.0
 
 COMMON OPTIONS:
   --strict                             Fail on non-watertight solids or out-of-range params
@@ -444,7 +444,7 @@ fn cmd_bench() -> Result<(), String> {
 
     let fuzz = run_coplanar_fuzz_800();
     println!(
-        "[1] 800-Box Coplanar CSG Fuzz (vs. forma Issue #190: 64/800 failures)\n    Passed:        {}/{}\n    Non-manifold:  {}\n    Volume drift:  {} (max rel err: {:.2e})\n    Elapsed:       {:.1} ms\n",
+        "[1] 800-Box Coplanar CSG Fuzz (axis-aligned touching/coplanar solids)\n    Passed:        {}/{}\n    Non-manifold:  {}\n    Volume drift:  {} (max rel err: {:.2e})\n    Elapsed:       {:.1} ms\n",
         fuzz.passed,
         fuzz.total_cases,
         fuzz.non_manifold_failures,
@@ -455,17 +455,17 @@ fn cmd_bench() -> Result<(), String> {
 
     let plate = run_400_hole_plate_bench();
     println!(
-        "[2] 400-Hole Perforated Plate (vs. forma Issue #193: 3,000-11,000 ms)\n    Watertight:    {}\n    Genus:         {} (expected 400)\n    Triangles:     {}\n    Elapsed:       {:.1} ms\n",
+        "[2] 400-Hole Perforated Plate (20x20 grid boolean stress test)\n    Watertight:    {}\n    Genus:         {} (expected 400)\n    Triangles:     {}\n    Elapsed:       {:.1} ms\n",
         plate.watertight, plate.genus, plate.triangles, plate.elapsed_ms
     );
 
     let tools_str = serde_json::to_string(&mcp::tools_list_json()).unwrap_or_default();
     let est_tokens = (tools_str.len() as f64 / 4.0).ceil() as usize;
     println!(
-        "[3] MCP Server Schema Overhead (vs. Blender-MCP: ~15,000-20,000 tokens)\n    Tool count:    4 (eval, inspect, params, export)\n    Schema bytes:  {} bytes\n    Est. tokens:   ~{} tokens (<800 budget: {})",
+        "[3] MCP Server Schema Overhead\n    Tool count:    4 (eval, inspect, params, export)\n    Schema bytes:  {} bytes\n    Est. tokens:   ~{} tokens (<400 budget: {})",
         tools_str.len(),
         est_tokens,
-        est_tokens < 800
+        est_tokens < 400
     );
     Ok(())
 }
