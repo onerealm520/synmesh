@@ -8,9 +8,9 @@
 
 <p align="center">
   <a href="https://onerealm520.github.io/synmesh/"><img src="assets/badge-playground.svg" alt="Live Playground: WASM 689 KB" height="20" /></a>
-  <a href="https://www.npmjs.com/package/synmesh"><img src="https://img.shields.io/npm/v/synmesh?style=flat-square&color=cb3837" alt="npm" /></a>
-  <a href="https://crates.io/crates/synmesh"><img src="https://img.shields.io/crates/v/synmesh?style=flat-square&color=dea584" alt="crates.io" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-22c55e?style=flat-square" alt="Apache-2.0" /></a>
+  <a href="https://www.npmjs.com/package/synmesh"><img src="assets/badge-npm.svg" alt="npm v0.1.5" height="20" /></a>
+  <a href="https://crates.io/crates/synmesh"><img src="assets/badge-crates.svg" alt="crates.io v0.1.5" height="20" /></a>
+  <a href="LICENSE"><img src="assets/badge-license.svg" alt="Apache-2.0" height="20" /></a>
 </p>
 
 **Parametric CAD kernel, pipe DSL, and `<550`-token MCP server in 100% Pure Rust (`Apache-2.0`, zero C++, native + 689 KB browser/edge WASM).**

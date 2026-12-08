@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="114" height="20" role="img" aria-label="crates.io: v0.1.5">
+  <title>crates.io: v0.1.5</title>
+  <g shape-rendering="crispEdges">
+    <rect width="62" height="20" fill="#555"/>
+    <rect x="62" width="52" height="20" fill="#dea584"/>
+  </g>
+  <g text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="11">
+    <text x="31" y="14" fill="#fff">crates.io</text>
+    <text x="88" y="14" fill="#1e293b">v0.1.5</text>
+  </g>
+</svg>
