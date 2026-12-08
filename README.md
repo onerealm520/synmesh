@@ -151,6 +151,8 @@ The MCP server exposes just **4 tools (~530 tokens total with embedded DSL cheat
 - `params` — Fetch standard JSON Schema + current resolved values.
 - `export` — Batch export (`path` or `paths[]`) to `.glb`, `.3mf`, `.stl`, `.svg`, `.png` (returned inline as image), or `turntable` frame sequences.
 
+Browse the SynMesh MCP server listing and tool schema on [Glama](https://glama.ai/mcp/servers/@onerealm520/synmesh).
+
 ### 5. Constrained Decoding for Local LLMs (`llama.cpp` / `vLLM`)
 
 ```bash
