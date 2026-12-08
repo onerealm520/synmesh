@@ -1,0 +1,120 @@
+name: Release (crates.io + npm + GitHub Release)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Verify tag matches workspace & npm version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          CARGO_VER=$(grep -m1 '^version = ' Cargo.toml | sed 's/version = "\(.*\)"/\1/')
+          NPM_VER=$(node -p "require('./packages/synmesh/package.json').version")
+          echo "tag=$TAG_VER cargo=$CARGO_VER npm=$NPM_VER"
+          test "$TAG_VER" = "$CARGO_VER"
+          test "$TAG_VER" = "$NPM_VER"
+      - name: Clippy (-D warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Workspace Tests
+        run: cargo test --workspace
+
+  publish-crates:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Publish workspace crates to crates.io in dependency order
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if [ -z "$CARGO_REGISTRY_TOKEN" ]; then
+            echo "ERROR: CARGO_REGISTRY_TOKEN secret is not set in GitHub Actions Secrets."
+            exit 1
+          fi
+          publish_crate() {
+            local pkg="$1"
+            echo "=== Publishing $pkg ==="
+            out=$(cargo publish -p "$pkg" --locked 2>&1) || {
+              echo "$out"
+              if echo "$out" | grep -q "already exists on crates.io"; then
+                echo "$pkg already published; skipping."
+                return 0
+              fi
+              return 1
+            }
+            echo "$out"
+          }
+          publish_crate synmesh-core
+          sleep 25
+          publish_crate synmesh-lang
+          sleep 20
+          publish_crate synmesh-export
+          sleep 20
+          publish_crate synmesh
+
+  publish-npm:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Build release synmesh.wasm
+        run: |
+          cargo build --release -p synmesh-wasm --target wasm32-unknown-unknown
+          cp target/wasm32-unknown-unknown/release/synmesh_wasm.wasm packages/synmesh/wasm/synmesh.wasm
+          ls -lh packages/synmesh/wasm/synmesh.wasm
+      - name: Smoke-test npm WASM package
+        run: |
+          node --input-type=module -e "
+            import { createSession } from './packages/synmesh/lib/index.mjs';
+            const s = await createSession();
+            const r = s.eval('part b = cube(10) | ground()\nassert grounded(b)');
+            if (!r.report.ok) throw new Error('smoke test failed');
+            s.dispose();
+            console.log('npm WASM smoke test OK');
+          "
+      - name: Publish to npm
+        working-directory: packages/synmesh
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "ERROR: NPM_TOKEN secret is not set in GitHub Actions Secrets."
+            exit 1
+          fi
+          npm publish --access public --provenance
+
+  github-release:
+    needs: [publish-crates, publish-npm]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "SynMesh $GITHUB_REF_NAME" \
+            --generate-notes
