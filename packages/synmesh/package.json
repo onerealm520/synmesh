@@ -1,6 +1,7 @@
 {
   "name": "synmesh",
-  "version": "0.1.5",
+  "mcpName": "io.github.onerealm520/synmesh",
+  "version": "0.1.6",
   "description": "Apache-2.0 pure-Rust AI-agent-native headless 3D engine (WASM + CLI + MCP server, zero dependencies)",
   "homepage": "https://onerealm520.github.io/synmesh/",
   "repository": {

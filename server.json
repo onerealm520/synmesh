@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.onerealm520/synmesh",
+  "title": "SynMesh",
+  "description": "Pure-Rust parametric CAD kernel & MCP server: 4 tools (~530 tokens), manifold CSG, GLB/3MF/STL.",
+  "version": "0.1.6",
+  "websiteUrl": "https://onerealm520.github.io/synmesh/",
+  "repository": {
+    "url": "https://github.com/onerealm520/synmesh",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "synmesh",
+      "version": "0.1.6",
+      "runtimeHint": "npx",
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
