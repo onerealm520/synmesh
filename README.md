@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://onerealm520.github.io/synmesh/"><img src="https://img.shields.io/badge/Live_Playground-WASM_689KB-0ea5e9?style=flat-square" alt="Live Browser Playground" /></a>
+  <a href="https://onerealm520.github.io/synmesh/"><img src="https://img.shields.io/badge/Live%20Playground-WASM%20689KB-0ea5e9?style=flat-square" alt="Live Browser Playground" /></a>
   <a href="https://www.npmjs.com/package/synmesh"><img src="https://img.shields.io/npm/v/synmesh?style=flat-square&color=cb3837" alt="npm" /></a>
   <a href="https://crates.io/crates/synmesh"><img src="https://img.shields.io/crates/v/synmesh?style=flat-square&color=dea584" alt="crates.io" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-22c55e?style=flat-square" alt="Apache-2.0" /></a>
