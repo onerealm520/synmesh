@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://onerealm520.github.io/synmesh/"><img src="https://img.shields.io/badge/Live%20Playground-WASM%20689KB-0ea5e9?style=flat-square" alt="Live Browser Playground" /></a>
+  <a href="https://onerealm520.github.io/synmesh/"><img src="assets/badge-playground.svg" alt="Live Playground: WASM 689 KB" height="20" /></a>
   <a href="https://www.npmjs.com/package/synmesh"><img src="https://img.shields.io/npm/v/synmesh?style=flat-square&color=cb3837" alt="npm" /></a>
   <a href="https://crates.io/crates/synmesh"><img src="https://img.shields.io/crates/v/synmesh?style=flat-square&color=dea584" alt="crates.io" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-22c55e?style=flat-square" alt="Apache-2.0" /></a>
@@ -15,7 +15,7 @@
 
 **Parametric CAD kernel, pipe DSL, and `<550`-token MCP server in 100% Pure Rust (`Apache-2.0`, zero C++, native + 689 KB browser/edge WASM).**
 
-**[Try the Live Browser Playground (Zero Install + `#code=` URL Sharing) →](https://onerealm520.github.io/synmesh/)**
+**[Try the Live Browser Playground →](https://onerealm520.github.io/synmesh/)** *(zero install, live sliders, shareable links)*
 
 SynMesh pairs a compact declarative DSL (`param` JSON Schema, `def` macros, list comprehensions, `assert` spatial contracts) with a guaranteed-manifold CSG kernel (`manifold-rust`) and multi-format exporters (`.glb`, `.3mf`, `.stl`, `.obj`, silhouette-complete `.svg`, zero-GPU 4-view `.png`). Ships as a **`2.7 MB`** native binary or a **`689 KB`** gzipped zero-import WASM module.
 
