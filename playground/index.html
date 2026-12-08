@@ -94,6 +94,12 @@
       color: #e9d5ff;
     }
     .btn.bench:hover { background: rgba(168, 85, 247, 0.24); }
+    .btn.share {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.42);
+      color: #a7f3d0;
+    }
+    .btn.share:hover { background: rgba(52, 211, 153, 0.22); }
     .btn.gh {
       display: inline-flex; align-items: center; gap: 6px;
       text-decoration: none;
@@ -327,6 +333,7 @@
 
     <div class="actions">
       <button class="btn bench" id="benchBtn">⚡ Live Browser Bench</button>
+      <button class="btn share" id="shareBtn" title="Copy zero-backend #code= link to clipboard">🔗 Share</button>
       <button class="btn primary" id="runBtn">▶ Run</button>
       <a class="btn gh" href="https://github.com/onerealm520/synmesh" target="_blank" rel="noopener noreferrer" title="View source &amp; star SynMesh on GitHub">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -1031,6 +1038,69 @@ part feet = foot | move(-58, 0, 0) | add(foot | move(58, 0, 0)) | mat("matte_bla
       };
     });
 
+    // Zero-backend URL sharing (#code=deflated base64url)
+    function toBase64Url(u8) {
+      let bin = '';
+      for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function fromBase64Url(str) {
+      const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    }
+
+    async function encodeSharePayload(code, params) {
+      const raw = new TextEncoder().encode(JSON.stringify({ c: code, p: params || {} }));
+      if (typeof CompressionStream === 'function') {
+        try {
+          const cs = new CompressionStream('deflate-raw');
+          const writer = cs.writable.getWriter();
+          writer.write(raw);
+          writer.close();
+          const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+          return 'z.' + toBase64Url(compressed);
+        } catch {}
+      }
+      return 'u.' + toBase64Url(raw);
+    }
+
+    async function decodeSharePayload(hash) {
+      const payload = hash.slice('#code='.length);
+      let bytes;
+      if (payload.startsWith('z.')) {
+        if (typeof DecompressionStream !== 'function') throw new Error('DecompressionStream unavailable');
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        writer.write(fromBase64Url(payload.slice(2)));
+        writer.close();
+        bytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      } else if (payload.startsWith('u.')) {
+        bytes = fromBase64Url(payload.slice(2));
+      } else {
+        bytes = fromBase64Url(payload);
+      }
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    const shareBtn = document.getElementById('shareBtn');
+    shareBtn.onclick = async () => {
+      try {
+        const encoded = await encodeSharePayload(codeEditor.value, currentParams);
+        history.replaceState(null, '', '#code=' + encoded);
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+        } catch {}
+        shareBtn.textContent = '✓ Link Copied!';
+        setTimeout(() => { shareBtn.textContent = '🔗 Share'; }, 1800);
+      } catch (err) {
+        telemetry.innerHTML = `<div class="err-box">Share failed: ${escapeHtml(err.message)}</div>`;
+      }
+    };
+
     // Run & Editor shortcuts
     document.getElementById('runBtn').onclick = () => runEval(false);
     codeEditor.addEventListener('keydown', (e) => {
@@ -1070,7 +1140,7 @@ part feet = foot | move(-58, 0, 0) | add(foot | move(58, 0, 0)) | mat("matte_bla
           <div class="bench-box" style="grid-column:1/-1">
             <div class="k">Total Browser WASM Execution Time (Single-Threaded)</div>
             <div class="v">${res.totalMs.toFixed(1)} ms</div>
-            <div class="sub">WASM: 666 KB gzipped (${(synmesh.wasmBytesLen / 1024 / 1024).toFixed(1)} MB raw) · Zero server calls</div>
+            <div class="sub">WASM: 689 KB gzipped (${(synmesh.wasmBytesLen / 1024 / 1024).toFixed(1)} MB raw) · Zero server calls</div>
           </div>`;
       }, 30);
     };
@@ -1080,7 +1150,20 @@ part feet = foot | move(-58, 0, 0) | add(foot | move(58, 0, 0)) | mat("matte_bla
     (async () => {
       try {
         synmesh = await SynMeshWasm.load('./synmesh.wasm');
-        wasmBadge.textContent = `WASM 666 KB gz`;
+        wasmBadge.textContent = `WASM 689 KB gz`;
+        if (window.location.hash.startsWith('#code=')) {
+          try {
+            const shared = await decodeSharePayload(window.location.hash);
+            if (typeof shared.c === 'string') {
+              codeEditor.value = shared.c;
+              currentParams = shared.p && typeof shared.p === 'object' ? shared.p : {};
+              lastSchemaKey = '';
+              document.querySelectorAll('.preset-btn').forEach(el => el.classList.remove('active'));
+              runEval(true);
+              return;
+            }
+          } catch {}
+        }
         selectPreset(PRESETS[0]);
       } catch (err) {
         wasmBadge.textContent = 'WASM Error';

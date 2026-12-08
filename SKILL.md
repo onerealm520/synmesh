@@ -14,12 +14,13 @@ Use **SynMesh** whenever the user asks to design, modify, inspect, render, or ex
    - Declare adjustable dimensions/finishes with `param` so the user or web configurator can override them via JSON (`--params`).
    - Use `let` for helper cutters/shapes and `part` for exported named bodies.
    - Ground printable parts with `| ground()` and place assemblies cleanly with `| on(base)` or `| align("z", "min", 0)`.
+   - Guard dimensions with `assert clearance(a, b) >= 0.3`, `assert grounded(base)`, `assert watertight(part)`, and `assert not intersects(a, b)`.
    - Assign PBR materials (`clear_acrylic`, `frosted_acrylic`, `neon_cyan`, `neon_pink`, `neon_amber`, `brushed_steel`, `matte_black`, `bambu_orange`, `oak_wood`, `gold`, `matte_white`).
 3. **Evaluate strictly & visually self-check**:
    ```bash
    synmesh eval --strict --render preview.png --out model.glb --out model.3mf model.sm
    ```
-   Or via MCP (`synmesh mcp`): call `eval(code=..., strict=true, preview=true)` to get the compact spatial report + inline 4-view PNG in a single tool call!
+   Or via MCP (`npx -y synmesh mcp`): call `eval(code=..., strict=true, preview=true)` to get the delta-first report + zero-token-when-clean lint + inline 4-view PNG in a single tool call! Use `checkpoint="name"` / `rollback="name"` for risky edits.
 4. **Inspect the 4-view PNG (`FRONT`, `RIGHT`, `TOP`, `ISO`)**:
    - Verify no floating parts, no clipped cutouts, correct alignment, and watertight `WT=true`.
    - Use `section(part, z)` and `clearance(a, b)` for exact dimensional checks.

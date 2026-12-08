@@ -2,7 +2,7 @@
 /// Guarantees 100% syntactically valid SynMesh-Pipe scripts on every generation!
 pub const GBNF_GRAMMAR: &str = r#"root ::= ws (stmt (nl stmt)*)? ws
 
-stmt ::= param-stmt | def-stmt | let-stmt | part-stmt | metric-stmt | assign-stmt | expr
+stmt ::= param-stmt | def-stmt | let-stmt | part-stmt | metric-stmt | assert-stmt | assign-stmt | expr
 
 def-stmt ::= "def" sp ident "(" ws (def-param (ws "," ws def-param)*)? ws ")" sp "=" sp expr
 def-param ::= ident (sp "=" sp expr)?
@@ -14,6 +14,7 @@ param-constraint ::= "[" ws number ".." number (sp "step" sp number)? ws "]"
 let-stmt    ::= "let" sp ident sp "=" sp expr
 part-stmt   ::= ("part" | "export") sp ident sp "=" sp expr
 metric-stmt ::= "metric" sp ident sp "=" sp expr
+assert-stmt ::= "assert" sp expr (sp string)?
 assign-stmt ::= ident sp "=" sp expr
 
 expr ::= if-expr | pipe-expr
@@ -45,8 +46,8 @@ ws     ::= [ \t\r\n]*
 nl     ::= ([ \t]* ("\n" | ";") [ \t]*)+
 "#;
 
-/// Ultra-compact LLM reference specification (~320 tokens) for system prompts & `synmesh spec`.
-pub const COMPACT_SPEC: &str = r#"# SynMesh-Pipe DSL v0.1 (Apache-2.0, millimeters, Z-up)
+/// Ultra-compact LLM reference specification for system prompts & `synmesh spec`.
+pub const COMPACT_SPEC: &str = r#"# SynMesh-Pipe DSL v0.1.5 (Apache-2.0, millimeters, Z-up)
 
 STATEMENTS:
   param name = default [min..max step s] "Label" "mm"   # JSON Schema param (or ["optA","optB"])
@@ -54,6 +55,7 @@ STATEMENTS:
   let tmp = expr                                         # helper (not exported)
   part name = expr                                       # named solid emitted to GLB/3MF/STL/OBJ/SVG/PNG
   metric name = expr                                     # computed KPI (price, mass, etc.)
+  assert expr ["message"]                                # spatial contract (fails eval with exact delta)
   section(solid, z) | clearance(solidA, solidB)          # spatial diagnostics
   [expr for i in range(n)]                               # list comprehensions
 
@@ -79,6 +81,7 @@ MATERIAL PRESETS:
   brushed_steel, matte_black, bambu_orange, oak_wood, gold, matte_white
 
 QUERIES & HELPERS:
+  grounded(s, tol=0.15), watertight(s), intersects(a, b), clearance(a, b)
   vol(s), vol_cm3(s), area(s), tris(s), genus(s), size_x/y/z(s), min_x/y/z(s), max_x/y/z(s)
   grid_points(nx, ny, dx, dy), min, max, abs, sqrt, sin, cos, floor, ceil, round, clamp
 "#;

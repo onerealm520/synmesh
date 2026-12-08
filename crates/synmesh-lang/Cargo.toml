@@ -10,6 +10,6 @@ categories.workspace = true
 description = "SynMesh-Pipe declarative 3D DSL parser, evaluator, JSON Schema params, and GBNF grammar"
 
 [dependencies]
-synmesh-core = { version = "0.1.0", path = "../synmesh-core" }
+synmesh-core = { version = "0.1.5", path = "../synmesh-core" }
 serde.workspace = true
 serde_json.workspace = true

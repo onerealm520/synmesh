@@ -1,6 +1,6 @@
 {
   "name": "synmesh",
-  "version": "0.1.0",
+  "version": "0.1.5",
   "description": "Apache-2.0 pure-Rust AI-agent-native headless 3D engine (WASM + CLI + MCP server, zero dependencies)",
   "homepage": "https://onerealm520.github.io/synmesh/",
   "repository": {
@@ -14,7 +14,19 @@
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
-      "import": "./lib/index.mjs"
+      "workerd": "./lib/workerd.mjs",
+      "edge-light": "./lib/edge.mjs",
+      "browser": "./lib/edge.mjs",
+      "node": "./lib/index.mjs",
+      "default": "./lib/edge.mjs"
+    },
+    "./edge": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/edge.mjs"
+    },
+    "./workerd": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/workerd.mjs"
     },
     "./synmesh.wasm": "./wasm/synmesh.wasm"
   },

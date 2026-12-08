@@ -276,6 +276,62 @@ impl<'a> Evaluator<'a> {
                 self.env.insert(name.clone(), Val::Number(n));
                 Ok(())
             }
+            Stmt::Assert {
+                cond,
+                message,
+                line,
+            } => {
+                let msg_suffix = message
+                    .as_deref()
+                    .map(|m| format!(" ({})", m))
+                    .unwrap_or_default();
+                if let Expr::Binary {
+                    op:
+                        op @ (BinOp::Lt
+                        | BinOp::Le
+                        | BinOp::Gt
+                        | BinOp::Ge
+                        | BinOp::Eq
+                        | BinOp::Ne),
+                    lhs,
+                    rhs,
+                } = cond
+                {
+                    let lv = self.eval_expr(lhs)?;
+                    let rv = self.eval_expr(rhs)?;
+                    let (ok, op_str) = match op {
+                        BinOp::Eq => (vals_eq(&lv, &rv), "=="),
+                        BinOp::Ne => (!vals_eq(&lv, &rv), "!="),
+                        BinOp::Lt => (lv.as_f64("<")? < rv.as_f64("<")?, "<"),
+                        BinOp::Le => (lv.as_f64("<=")? <= rv.as_f64("<=")?, "<="),
+                        BinOp::Gt => (lv.as_f64(">")? > rv.as_f64(">")?, ">"),
+                        BinOp::Ge => (lv.as_f64(">=")? >= rv.as_f64(">=")?, ">="),
+                        _ => unreachable!(),
+                    };
+                    if !ok {
+                        if let (Val::Number(a), Val::Number(b)) = (&lv, &rv) {
+                            let delta = a - b;
+                            return Err(format!(
+                                "line {}: assertion failed{}: got {:.4}, expected {} {:.4} (delta {:+.4})",
+                                line, msg_suffix, a, op_str, b, delta
+                            ));
+                        }
+                        return Err(format!(
+                            "line {}: assertion failed{}: comparison '{}' evaluated to false",
+                            line, msg_suffix, op_str
+                        ));
+                    }
+                    return Ok(());
+                }
+                let v = self.eval_expr(cond)?;
+                if !v.as_bool(&format!("line {}: assert", line))? {
+                    return Err(format!(
+                        "line {}: assertion failed{}: condition evaluated to false",
+                        line, msg_suffix
+                    ));
+                }
+                Ok(())
+            }
             Stmt::Def {
                 name,
                 params,
@@ -966,6 +1022,20 @@ impl<'a> Evaluator<'a> {
                     .push((a.name.clone(), b.name.clone(), gap));
                 Ok(Val::Number(gap))
             }
+            "grounded" => {
+                let s = req_solid(&pos, 0, &ctx)?;
+                let tol = get_opt_num(&pos, &kw, 1, &["tol"]).unwrap_or(0.15);
+                Ok(Val::Bool(s.bbox().min[2].abs() <= tol))
+            }
+            "watertight" => {
+                let s = req_solid(&pos, 0, &ctx)?;
+                Ok(Val::Bool(s.is_watertight()))
+            }
+            "intersects" => {
+                let a = req_solid(&pos, 0, &ctx)?;
+                let b = req_solid(&pos, 1, &ctx)?;
+                Ok(Val::Bool(a.intersect(b).volume() > 1e-2))
+            }
             "vol" => Ok(Val::Number(req_solid(&pos, 0, &ctx)?.volume())),
             "vol_cm3" => Ok(Val::Number(req_solid(&pos, 0, &ctx)?.volume() / 1000.0)),
             "area" => Ok(Val::Number(req_solid(&pos, 0, &ctx)?.surface_area())),
@@ -1035,9 +1105,137 @@ impl<'a> Evaluator<'a> {
                 let hi = get_num(&pos, &kw, 2, &["hi"], &ctx)?;
                 Ok(Val::Number(x.clamp(lo, hi)))
             }
-            _ => Err(format!("line {}: unknown function '{}'", line, name)),
+            _ => {
+                if let Some(hint) = did_you_mean(name, self.macros.keys().map(String::as_str)) {
+                    Err(format!(
+                        "line {}: unknown function '{}' — did you mean '{}'?",
+                        line, name, hint
+                    ))
+                } else {
+                    Err(format!("line {}: unknown function '{}'", line, name))
+                }
+            }
         }
     }
+}
+
+const KNOWN_FUNCS: &[&str] = &[
+    "box",
+    "cube",
+    "rounded_box",
+    "rbox",
+    "cyl",
+    "cylinder",
+    "cone",
+    "sphere",
+    "torus",
+    "text3d",
+    "text",
+    "extrude",
+    "extrude2d",
+    "gear",
+    "thread",
+    "arc_tube",
+    "bezier",
+    "revolve",
+    "pipe",
+    "sweep",
+    "loft",
+    "load",
+    "hull",
+    "add",
+    "union",
+    "cut",
+    "sub",
+    "diff",
+    "intersect",
+    "and",
+    "shell",
+    "hollow",
+    "simplify",
+    "decimate",
+    "deform",
+    "bisect",
+    "units",
+    "range",
+    "move",
+    "translate",
+    "at",
+    "rotate",
+    "rot",
+    "scale",
+    "mirror",
+    "on",
+    "align",
+    "ground",
+    "pattern_linear",
+    "pattern_grid",
+    "pattern_radial",
+    "mat",
+    "material",
+    "section",
+    "clearance",
+    "grounded",
+    "watertight",
+    "intersects",
+    "vol",
+    "vol_cm3",
+    "area",
+    "tris",
+    "genus",
+    "size_x",
+    "size_y",
+    "size_z",
+    "min_x",
+    "max_x",
+    "min_y",
+    "max_y",
+    "min_z",
+    "max_z",
+    "grid_points",
+    "min",
+    "max",
+    "abs",
+    "sqrt",
+    "sin",
+    "cos",
+    "tan",
+    "atan2",
+    "deg",
+    "rad",
+    "floor",
+    "ceil",
+    "round",
+    "clamp",
+];
+
+fn levenshtein(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    let mut prev: Vec<usize> = (0..=b.len()).collect();
+    let mut cur = vec![0usize; b.len() + 1];
+    for (i, &ca) in a.iter().enumerate() {
+        cur[0] = i + 1;
+        for (j, &cb) in b.iter().enumerate() {
+            let cost = usize::from(ca != cb);
+            cur[j + 1] = (prev[j + 1] + 1).min(cur[j] + 1).min(prev[j] + cost);
+        }
+        std::mem::swap(&mut prev, &mut cur);
+    }
+    prev[b.len()]
+}
+
+fn did_you_mean<'a>(name: &str, macros: impl Iterator<Item = &'a str>) -> Option<&'a str> {
+    KNOWN_FUNCS
+        .iter()
+        .copied()
+        .chain(macros)
+        .filter_map(|cand| {
+            let d = levenshtein(name, cand);
+            (d <= 2).then_some((d, cand))
+        })
+        .min_by_key(|(d, _)| *d)
+        .map(|(_, cand)| cand)
 }
 
 fn vals_eq(a: &Val, b: &Val) -> bool {

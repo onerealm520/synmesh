@@ -78,6 +78,14 @@ pub struct LintReport {
 }
 
 impl LintReport {
+    pub fn warn_only_summary(&self) -> Option<String> {
+        if self.clean {
+            None
+        } else {
+            Some(self.compact_summary())
+        }
+    }
+
     pub fn compact_summary(&self) -> String {
         if self.clean && self.contacts.is_empty() {
             return "LINT=CLEAN".to_string();
@@ -185,6 +193,7 @@ impl Scene {
             part_reports.push(PartReport {
                 name: p.name.clone(),
                 material: p.material.name.clone(),
+                bbox: p.bbox(),
                 dfm,
             });
         }
@@ -290,6 +299,7 @@ impl Scene {
 pub struct PartReport {
     pub name: String,
     pub material: String,
+    pub bbox: BoundingBox,
     pub dfm: DfmReport,
 }
 
@@ -338,6 +348,110 @@ impl EvalReport {
                 out.push_str(&format!(" WARN({})", w));
             }
         }
+        for (k, v) in &self.metrics {
+            out.push_str(&format!("\n  metric {}={:.4}", k, v));
+        }
+        for (name, sec) in &self.sections {
+            out.push_str(&format!(
+                "\n  section({}, z={:.2}) area={:.2} contours={}",
+                name, sec.z, sec.area, sec.contours
+            ));
+        }
+        for (a, b, gap) in &self.clearances {
+            out.push_str(&format!("\n  clearance({}, {})={:.3}", a, b, gap));
+        }
+        out
+    }
+
+    /// Delta-first summary: when > 2 parts exist and `prev` is supplied, folds unchanged healthy
+    /// parts into one compact line so multi-part incremental edits consume minimal tokens.
+    pub fn delta_summary(&self, prev: Option<&EvalReport>) -> String {
+        let Some(prev) = prev else {
+            return self.compact_summary();
+        };
+        if self.parts.len() <= 2 {
+            return self.compact_summary();
+        }
+
+        let prev_map: std::collections::HashMap<&str, &PartReport> =
+            prev.parts.iter().map(|p| (p.name.as_str(), p)).collect();
+        let cur_names: std::collections::HashSet<&str> =
+            self.parts.iter().map(|p| p.name.as_str()).collect();
+
+        let sz = self.scene_bbox.size();
+        let mut out = format!(
+            "OK={} time={:.1}ms parts={} tris={} vol={:.2}cm3 bbox={:.1}x{:.1}x{:.1}mm",
+            self.ok,
+            self.elapsed_ms,
+            self.part_count,
+            self.total_triangles,
+            self.total_volume_cm3,
+            sz[0],
+            sz[1],
+            sz[2]
+        );
+
+        let mut unchanged: Vec<&str> = Vec::new();
+        for p in &self.parts {
+            let is_unchanged_clean = prev_map.get(p.name.as_str()).is_some_and(|pp| {
+                p.dfm.watertight
+                    && p.dfm.warnings.is_empty()
+                    && p.material == pp.material
+                    && p.dfm.triangles == pp.dfm.triangles
+                    && p.dfm.genus == pp.dfm.genus
+                    && (p.dfm.volume_mm3 - pp.dfm.volume_mm3).abs() < 1e-2
+                    && (0..3).all(|i| {
+                        (p.bbox.min[i] - pp.bbox.min[i]).abs() < 1e-2
+                            && (p.bbox.max[i] - pp.bbox.max[i]).abs() < 1e-2
+                    })
+            });
+
+            if is_unchanged_clean {
+                unchanged.push(p.name.as_str());
+            } else {
+                let tag = if !prev_map.contains_key(p.name.as_str()) {
+                    " [NEW]"
+                } else {
+                    ""
+                };
+                out.push_str(&format!(
+                    "\n  part '{}'{} [{}] WT={} tris={} g={} vol={:.2}cm3 pla~{:.1}g",
+                    p.name,
+                    tag,
+                    p.material,
+                    p.dfm.watertight,
+                    p.dfm.triangles,
+                    p.dfm.genus,
+                    p.dfm.volume_cm3,
+                    p.dfm.est_pla_grams
+                ));
+                for w in &p.dfm.warnings {
+                    out.push_str(&format!(" WARN({})", w));
+                }
+            }
+        }
+
+        if !unchanged.is_empty() {
+            let total = unchanged.len();
+            let shown: Vec<&str> = unchanged.into_iter().take(12).collect();
+            let suffix = if total > 12 {
+                format!(", +{} more", total - 12)
+            } else {
+                String::new()
+            };
+            out.push_str(&format!("\n  unchanged ({}): {}{}", total, shown.join(", "), suffix));
+        }
+
+        let removed: Vec<&str> = prev
+            .parts
+            .iter()
+            .map(|p| p.name.as_str())
+            .filter(|name| !cur_names.contains(name))
+            .collect();
+        if !removed.is_empty() {
+            out.push_str(&format!("\n  removed: {}", removed.join(", ")));
+        }
+
         for (k, v) in &self.metrics {
             out.push_str(&format!("\n  metric {}={:.4}", k, v));
         }

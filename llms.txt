@@ -6,10 +6,12 @@
 - Language: SynMesh-Pipe declarative DSL (millimeters, Z-up)
 - Geometry Kernel: `manifold-rust` (guaranteed-manifold, parallel CSG, zero C++ dependencies)
 - Exports: glTF 2.0 `.glb` (PBR, `KHR_materials_transmission`, `KHR_materials_ior`, `KHR_materials_emissive_strength`), multi-color `.3mf` (Bambu/OrcaSlicer), binary `.stl`, silhouette-complete 3-view `.svg`, zero-GPU 4-view `.png`, 360-deg turntable PNG sequences
-- MCP Server: `npx -y synmesh mcp` (or native `synmesh mcp`) — 4 tools (`eval`, `inspect`, `params`, `export`), `~391` tokens (under 400 tokens total)
+- MCP Server: `npx -y synmesh mcp` (or native `synmesh mcp`) — 4 tools (`eval`, `inspect`, `params`, `export`), `~530` tokens total w/ embedded DSL ref (`<750` CI cap)
+- Agent Setup Runbook: [docs/agent-setup.md](docs/agent-setup.md)
 
 ## Key Files
 - [SKILL.md](SKILL.md): Agent operating manual & visual self-check loop
+- [docs/agent-setup.md](docs/agent-setup.md): One-prompt MCP setup & smoke test runbook
 - [grammar/synmesh.gbnf](grammar/synmesh.gbnf): GBNF constrained decoding grammar for local LLMs
 - [examples/01_gridfinity_bin.sm](examples/01_gridfinity_bin.sm): Parametric Gridfinity bin (3MF + text3d)
 - [examples/02_acrylic_display_case.sm](examples/02_acrylic_display_case.sm): Glass + LED display case + pricing metric

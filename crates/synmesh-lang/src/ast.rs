@@ -43,6 +43,11 @@ pub enum Stmt {
         expr: Expr,
         line: usize,
     },
+    Assert {
+        cond: Expr,
+        message: Option<String>,
+        line: usize,
+    },
     Def {
         name: String,
         params: Vec<(String, Option<Expr>)>,

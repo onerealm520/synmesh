@@ -1,10 +1,10 @@
-# SynMesh-Pipe v0.1 GBNF Constrained Decoding Grammar (Apache-2.0)
+# SynMesh-Pipe v0.1.5 GBNF Constrained Decoding Grammar (Apache-2.0)
 # Usage with llama.cpp: llama-cli --grammar-file grammar/synmesh.gbnf -p "..."
 # Identical to `synmesh spec --gbnf`.
 
 root ::= ws (stmt (nl stmt)*)? ws
 
-stmt ::= param-stmt | def-stmt | let-stmt | part-stmt | metric-stmt | assign-stmt | expr
+stmt ::= param-stmt | def-stmt | let-stmt | part-stmt | metric-stmt | assert-stmt | assign-stmt | expr
 
 def-stmt ::= "def" sp ident "(" ws (def-param (ws "," ws def-param)*)? ws ")" sp "=" sp expr
 def-param ::= ident (sp "=" sp expr)?
@@ -16,6 +16,7 @@ param-constraint ::= "[" ws number ".." number (sp "step" sp number)? ws "]"
 let-stmt    ::= "let" sp ident sp "=" sp expr
 part-stmt   ::= ("part" | "export") sp ident sp "=" sp expr
 metric-stmt ::= "metric" sp ident sp "=" sp expr
+assert-stmt ::= "assert" sp expr (sp string)?
 assign-stmt ::= ident sp "=" sp expr
 
 expr ::= if-expr | pipe-expr

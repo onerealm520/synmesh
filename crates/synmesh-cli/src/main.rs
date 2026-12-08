@@ -28,13 +28,13 @@ fn main() -> ExitCode {
         "params" => cmd_params(&args[2..]),
         "spec" => cmd_spec(&args[2..]),
         "bench" => cmd_bench(),
-        "mcp" => mcp::run_mcp_stdio(),
+        "mcp" => cmd_mcp(&args[2..]),
         "-h" | "--help" | "help" => {
             print_help();
             Ok(())
         }
         "-V" | "--version" => {
-            println!("synmesh 0.1.0 (Apache-2.0, pure-Rust manifold-rust)");
+            println!("synmesh {} (Apache-2.0, pure-Rust manifold-rust)", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         other => Err(format!("unknown subcommand '{}'. Run `synmesh --help`.", other)),
@@ -51,7 +51,7 @@ fn main() -> ExitCode {
 
 fn print_help() {
     println!(
-        r#"SynMesh 0.1.0 — AI-Agent-Native Headless 3D Engine (Apache-2.0, Pure Rust)
+        r#"SynMesh {} — AI-Agent-Native Headless 3D Engine (Apache-2.0, Pure Rust)
 
 USAGE:
   synmesh eval [OPTIONS] <file|->        Evaluate script, check DFM, optionally export/render/draw
@@ -62,7 +62,7 @@ USAGE:
   synmesh params <file|->                Export JSON Schema for all declared `param` sliders/enums
   synmesh spec [--gbnf]                  Print compact LLM DSL spec (or GBNF constrained grammar)
   synmesh bench                          Run live 800-box coplanar fuzz + 400-hole CSG benchmark
-  synmesh mcp                            Start <400-token 4-tool MCP server over stdio JSON-RPC 2.0
+  synmesh mcp [--log <file.jsonl>]       Start <750-token 4-tool MCP server over stdio JSON-RPC 2.0
 
 COMMON OPTIONS:
   --strict                             Fail on non-watertight solids or out-of-range params
@@ -73,7 +73,8 @@ COMMON OPTIONS:
   --draw <blueprint.svg>               Also export orthographic SVG blueprint
   --size <px>                          Panel/frame resolution (default: 400 / 512)
   --frames <n>                         Turntable frame count (default: 24)
-  --json                               Print machine-readable JSON report"#
+  --json                               Print machine-readable JSON report"#,
+        env!("CARGO_PKG_VERSION")
     );
 }
 
@@ -439,8 +440,30 @@ fn cmd_spec(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn cmd_mcp(args: &[String]) -> Result<(), String> {
+    let mut log_path: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == "--log" {
+            i += 1;
+            log_path = Some(
+                args.get(i)
+                    .ok_or("--log requires a file path")?
+                    .to_string(),
+            );
+        } else {
+            return Err(format!("unknown mcp option '{}'", args[i]));
+        }
+        i += 1;
+    }
+    mcp::run_mcp_stdio(log_path.as_deref())
+}
+
 fn cmd_bench() -> Result<(), String> {
-    println!("=== SynMesh 0.1.0 Live Benchmark Suite (Pure Rust, manifold-rust 0.19.6) ===\n");
+    println!(
+        "=== SynMesh {} Live Benchmark Suite (Pure Rust, manifold-rust 0.19.6) ===\n",
+        env!("CARGO_PKG_VERSION")
+    );
 
     let fuzz = run_coplanar_fuzz_800();
     println!(
@@ -462,10 +485,10 @@ fn cmd_bench() -> Result<(), String> {
     let tools_str = serde_json::to_string(&mcp::tools_list_json()).unwrap_or_default();
     let est_tokens = (tools_str.len() as f64 / 4.0).ceil() as usize;
     println!(
-        "[3] MCP Server Schema Overhead\n    Tool count:    4 (eval, inspect, params, export)\n    Schema bytes:  {} bytes\n    Est. tokens:   ~{} tokens (<400 budget: {})",
+        "[3] MCP Server Schema Overhead\n    Tool count:    4 (eval, inspect, params, export)\n    Schema bytes:  {} bytes\n    Est. tokens:   ~{} tokens (<750 ceiling w/ embedded DSL: {})",
         tools_str.len(),
         est_tokens,
-        est_tokens < 400
+        est_tokens < 750
     );
     Ok(())
 }

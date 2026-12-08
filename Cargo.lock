@@ -280,7 +280,7 @@ dependencies = [
 
 [[package]]
 name = "synmesh"
-version = "0.1.0"
+version = "0.1.5"
 dependencies = [
  "serde",
  "serde_json",
@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "synmesh-core"
-version = "0.1.0"
+version = "0.1.5"
 dependencies = [
  "manifold-rust",
  "serde",
@@ -300,7 +300,7 @@ dependencies = [
 
 [[package]]
 name = "synmesh-export"
-version = "0.1.0"
+version = "0.1.5"
 dependencies = [
  "crc32fast",
  "flate2",
@@ -311,7 +311,7 @@ dependencies = [
 
 [[package]]
 name = "synmesh-lang"
-version = "0.1.0"
+version = "0.1.5"
 dependencies = [
  "serde",
  "serde_json",
@@ -320,7 +320,7 @@ dependencies = [
 
 [[package]]
 name = "synmesh-wasm"
-version = "0.1.0"
+version = "0.1.5"
 dependencies = [
  "serde_json",
  "synmesh-core",

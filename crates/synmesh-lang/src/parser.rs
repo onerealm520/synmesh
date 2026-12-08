@@ -124,6 +124,22 @@ impl Parser {
                 let expr = self.parse_expr()?;
                 Ok(Stmt::Metric { name, expr, line })
             }
+            TokenKind::Assert => {
+                self.advance();
+                let cond = self.parse_expr()?;
+                let message = if let TokenKind::Str(s) = &self.peek().kind {
+                    let msg = s.clone();
+                    self.advance();
+                    Some(msg)
+                } else {
+                    None
+                };
+                Ok(Stmt::Assert {
+                    cond,
+                    message,
+                    line,
+                })
+            }
             TokenKind::Def => {
                 self.advance();
                 let (name, _) = self.expect_ident()?;

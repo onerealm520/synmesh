@@ -7,7 +7,7 @@ const args = process.argv.slice(2);
 const cmd = args[0];
 
 if (!cmd || cmd === '-h' || cmd === '--help' || cmd === 'help') {
-  console.log(`synmesh 0.1.0 — Zero-Install WASM CLI (Apache-2.0, pure Rust)
+  console.log(`synmesh 0.1.5 — Zero-Install WASM CLI (Apache-2.0, pure Rust)
 
 USAGE:
   synmesh eval [--strict] [--params '<json>'] [--out file.glb|3mf|stl|obj] [--render out.png] [--draw out.svg] <file|->

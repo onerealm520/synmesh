@@ -10,7 +10,7 @@ categories.workspace = true
 description = "Pure-Rust 3D exporters (.glb PBR/Glass/LED, .3mf, .stl, .obj, .svg) and zero-GPU SSAO PNG/turntable renderer"
 
 [dependencies]
-synmesh-core = { version = "0.1.0", path = "../synmesh-core" }
+synmesh-core = { version = "0.1.5", path = "../synmesh-core" }
 serde.workspace = true
 serde_json.workspace = true
 flate2.workspace = true

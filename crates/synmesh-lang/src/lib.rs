@@ -110,4 +110,43 @@ part b = cube(w)"#;
             assert!(p.is_watertight(), "part '{}' not watertight", p.name);
         }
     }
+
+    #[test]
+    fn test_assert_spatial_contracts_and_typo_hints() {
+        let ok_src = r#"
+            part base = box(40, 40, 10) | ground()
+            part cap = box(30, 30, 6) | move(0, 0, 14)
+            assert clearance(base, cap) >= 0.5
+            assert grounded(base)
+            assert watertight(base)
+            assert not intersects(base, cap)
+        "#;
+        let scene = eval_script(ok_src, None, true).expect("valid spatial contracts should pass");
+        assert_eq!(scene.parts.len(), 2);
+
+        let fail_gap = r#"
+            part a = box(20, 20, 10) | ground()
+            part b = box(20, 20, 10) | move(0, 0, 11)
+            assert clearance(a, b) >= 5.0 "too tight"
+        "#;
+        let err_gap = eval_script(fail_gap, None, true).err().expect("must fail assert");
+        assert!(err_gap.contains("assertion failed"), "got: {}", err_gap);
+        assert!(err_gap.contains("too tight"), "got: {}", err_gap);
+        assert!(err_gap.contains("delta"), "got: {}", err_gap);
+
+        let fail_ground = r#"
+            part floating = box(10, 10, 10) | move(0, 0, 20)
+            assert grounded(floating)
+        "#;
+        let err_g = eval_script(fail_ground, None, true).err().expect("must fail grounded");
+        assert!(err_g.contains("assertion failed"), "got: {}", err_g);
+
+        let typo_src = r#"part b = rounded_bx(10, 10, 10)"#;
+        let err_typo = eval_script(typo_src, None, true).err().expect("must fail typo");
+        assert!(
+            err_typo.contains("did you mean 'rounded_box'"),
+            "got: {}",
+            err_typo
+        );
+    }
 }

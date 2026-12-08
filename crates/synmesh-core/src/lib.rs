@@ -269,7 +269,32 @@ mod tests {
         };
         let lint = scene.lint();
         assert!(lint.clean, "expected clean contact, got {:?}", lint.issues);
+        assert!(lint.warn_only_summary().is_none());
         assert_eq!(lint.contacts.len(), 1);
         assert_eq!(lint.contacts[0].state, ContactState::Contact);
+    }
+
+    #[test]
+    fn test_delta_summary_folds_unchanged_parts() {
+        let p1 = Solid::new("p1", Solid::cube(20.0, 20.0, 5.0).ground().manifold);
+        let p2 = Solid::new("p2", Solid::cube(10.0, 10.0, 5.0).ground().translate(30.0, 0.0, 0.0).manifold);
+        let p3 = Solid::new("p3", Solid::cube(10.0, 10.0, 5.0).ground().translate(60.0, 0.0, 0.0).manifold);
+        let p4 = Solid::new("p4", Solid::cube(12.0, 12.0, 8.0).ground().translate(90.0, 0.0, 0.0).manifold);
+
+        let scene1 = Scene {
+            parts: vec![p1.clone(), p2.clone(), p3.clone()],
+            ..Default::default()
+        };
+        let rep1 = scene1.eval_report(1.0);
+
+        let scene2 = Scene {
+            parts: vec![p1, p2, p4],
+            ..Default::default()
+        };
+        let rep2 = scene2.eval_report(1.0);
+        let delta = rep2.delta_summary(Some(&rep1));
+        assert!(delta.contains("unchanged (2): p1, p2"), "got:\n{}", delta);
+        assert!(delta.contains("part 'p4' [NEW]"), "got:\n{}", delta);
+        assert!(delta.contains("removed: p3"), "got:\n{}", delta);
     }
 }

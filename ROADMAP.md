@@ -9,10 +9,16 @@ SynMesh is built on a clear philosophy: **100% Apache-2.0 clean-room pure Rust, 
 | **License & Supply Chain** | `100% Apache-2.0` (`0` GPL deps) | Commercial SaaS, web configurators, games, & closed clients |
 | **Native CLI + MCP Binary** | `< 3.0 MB` release binary | Instant cold start in CI, containers, & local agent loops |
 | **Browser / Edge WASM** | `< 1.0 MB` gzipped (zero imports) | Sub-second browser & Cloudflare Workers startup |
-| **Core MCP Schema Tax** | `~391 tokens` today (`<400`; ceiling `<750` w/ embedded DSL ref) | Minimal context overhead across all LLM labs |
+| **Core MCP Schema Tax** | `~530 tokens` w/ embedded DSL ref (`< 750` CI ceiling) | Minimal context overhead across all LLM labs |
 | **Vertical Addons** | Pure-memory opt-in crates (`0 bytes` core impact) | One Rust core → Native CLI/`--mcp`, `npx` zero-install WASM CLI/`--mcp`, & Browser WASM |
 
 ---
+
+## Shipped (`v0.1.5`) — Agent Ergonomics, Spatial Contracts & Edge WASM
+- [x] **Spatial Engineering Contracts (`assert`)**: declarative `assert clearance(a, b) >= 0.3`, `grounded(s)`, `watertight(s)`, `intersects(a, b)` with automatic transactional rollback, exact delta diagnostics, & Levenshtein `did you mean` typo hints
+- [x] **MCP Token & Loop Optimization** (`~530` measured tokens, CI-locked `< 750` ceiling): compact DSL cheat-sheet embedded in `eval`, zero-token-when-clean auto-lint, delta-first `observe()` folding for multi-part assemblies, `sync:` staleness tracking, O(1) `Arc` CoW `tx` (`checkpoint`/`rollback`), `export(paths=[])`, `catch_unwind` isolation, and `--log` JSONL session tracing
+- [x] **Multi-Session WASM & Edge Parity** (`689 KB` gzipped zero-import WASM): concurrent `session_id` management with `WebAssembly.RuntimeError` trap self-recovery, plus `workerd` / `edge-light` / `browser` / `node` conditional exports in `packages/synmesh`
+- [x] **Zero-Friction Sharing & Onboarding**: zero-backend `#code=` shareable Playground URLs + [`docs/agent-setup.md`](docs/agent-setup.md) one-prompt onboarding runbook for Claude Code, Cursor, Codex, and Antigravity
 
 ## Shipped (`v0.1.0`)
 - [x] **Guaranteed-Manifold CSG Kernel** (`manifold-rust` + `clipper2-rust`): `800/800` coplanar box fuzz pass (`0` drift, max rel err `9.13e-16`), `400`-hole perforated plate in `~108 ms` (`genus=400`)
@@ -20,20 +26,12 @@ SynMesh is built on a clear philosophy: **100% Apache-2.0 clean-room pure Rust, 
 - [x] **Modeling Primitives & Deformations**: `box`, `rounded_box`, `cyl`, `cone`, `sphere`, `torus`, `gear`, `thread`, `arc_tube`, `pipe`, `loft`, `extrude2d(holes=)`, `revolve`, `hull`, `text3d`, contour `shell`, `deform("bend"|"twist"|"taper")`, `bisect`, `bezier`
 - [x] **Universal Import & Export**: Import `.stl / .obj / .glb`; Export indexed smooth/hard `.glb` (PBR + `KHR_materials_transmission` + `KHR_materials_ior` + `KHR_materials_emissive_strength` + `baseColorTexture`), multi-color Bambu `.3mf`, `.stl`, `.obj`, silhouette-complete `.svg`
 - [x] **Zero-GPU Pure-Rust Renderer**: PBR highlights, glass Fresnel, HDR bloom, 4-view (`quad`) & single-view studio `.png`, plus 360° turntable sequences (`synmesh turntable`)
-- [x] **AI Agent Native**: `~391`-token (`<400`) 4-tool MCP server (`npx -y synmesh mcp`) with 1-turn fused `eval(out=[])`, inline preview PNG, rollback + `undo`, contact-graph `lint`, `SKILL.md`, `llms.txt`, `AGENTS.md`
-- [x] **Zero-Install Distribution**: `2.7 MB` native binary + `666 KB` gzipped zero-import WASM (`packages/synmesh` npm CLI/MCP/ESM + live GitHub Pages browser playground)
+- [x] **AI Agent Native**: 4-tool stdio/WASM MCP server (`npx -y synmesh mcp`), `SKILL.md`, `llms.txt`, `AGENTS.md`
+- [x] **Zero-Install Distribution**: `2.7 MB` native binary + zero-import WASM (`packages/synmesh` npm CLI/MCP/ESM + live GitHub Pages browser playground)
 
 ---
 
-## Next Up (`v0.1.5`) — Agent Ergonomics, Spatial Contracts & Edge WASM
-- [ ] **Spatial Engineering Contracts (`assert`)**: declarative `assert clearance(a, b) >= 0.3` and `assert grounded(base)` with automatic rollback & exact delta diagnostics on violation
-- [ ] **MCP Token & Loop Optimization** (CI-locked ceiling `< 750` tokens even with embedded DSL cheat-sheet; currently `~391` tokens): compact DSL cheat-sheet embedded in `eval`, zero-token-when-clean auto-lint, delta-first `observe()` folding for multi-part assemblies, `sync:` staleness tracking, O(1) `Arc` CoW `tx` (`checkpoint`/`rollback`), `catch_unwind` isolation, and `--log` JSONL session tracing
-- [ ] **Multi-Session WASM & Edge Parity**: concurrent `session_id` management with trap self-recovery, plus `workerd` / `edge-light` / `browser` / `node` conditional exports in `packages/synmesh`
-- [ ] **Zero-Friction Sharing & Onboarding**: zero-backend `#code=` shareable Playground URLs + `docs/agent-setup.md` one-prompt onboarding runbook for Claude Code, Cursor, Codex, and Antigravity
-
----
-
-## Core Geometry & Analytic STEP (`v0.2.0`) — Contributions Welcome!
+## Next Up (`v0.2.0`) — Core Geometry & Analytic STEP (Contributions Welcome!)
 - [ ] **Pure-Rust Analytic B-Rep STEP Export (ISO 10303-21 AP214)**: zero-C++ `AnalyticRegistry` sidecar leveraging `manifold-rust` native `MeshGL64` provenance (`original_id`, exact 3×4 `run_transform`, `face_id`) to lift `Plane`, `Cylinder`, `Cone`, `Sphere`, and `Torus` into watertight `MANIFOLD_SOLID_BREP` & `BREP_WITH_VOIDS` solids (parametric-domain outer/inner loop classification, exact `LINE`/`CIRCLE`/`ELLIPSE` + damped Gauss-Newton `B_SPLINE_CURVE`, pure-Rust `BRepCheck` suite) — identical across native CLI and browser WASM
 - [ ] **Next-Gen Semantic Selectors & Per-Face Materials**: scale-adaptive tolerances, signed dihedral predicates (`convex`, `concave`), 2D signed-area loop separation (`outer_rim`, `hole_rim`), G1 tangent edge chains (`chain`), and `face_id`-backed multi-material solids
 - [ ] **High-Precision Modeling Ops**:

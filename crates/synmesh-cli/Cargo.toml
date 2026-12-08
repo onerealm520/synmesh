@@ -14,8 +14,8 @@ name = "synmesh"
 path = "src/main.rs"
 
 [dependencies]
-synmesh-core = { version = "0.1.0", path = "../synmesh-core" }
-synmesh-lang = { version = "0.1.0", path = "../synmesh-lang" }
-synmesh-export = { version = "0.1.0", path = "../synmesh-export" }
+synmesh-core = { version = "0.1.5", path = "../synmesh-core" }
+synmesh-lang = { version = "0.1.5", path = "../synmesh-lang" }
+synmesh-export = { version = "0.1.5", path = "../synmesh-export" }
 serde.workspace = true
 serde_json.workspace = true
